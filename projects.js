@@ -3,6 +3,7 @@ const base = "https://github.com/anugrahyadav1594/";
 export const projects = [
   {
     id: "insyte",
+    artwork: "assets/projects/insyte.webp",
     name: "Quantrelic Analytics / Insyte",
     category: "Financial intelligence",
     status: "In development",
@@ -16,6 +17,7 @@ export const projects = [
   },
   {
     id: "equity",
+    artwork: "assets/projects/equity.webp",
     name: "Equity Research Intelligence",
     category: "AI / FinTech",
     status: "Live demo",
@@ -31,6 +33,7 @@ export const projects = [
   },
   {
     id: "copilot",
+    artwork: "assets/projects/copilot.webp",
     name: "Quantrelic AI Copilot",
     category: "AI / FinTech",
     status: "Live demo",
@@ -48,6 +51,7 @@ export const projects = [
   // Review: event responsibilities, game stack and roles have not been supplied.
   {
     id: "tournament",
+    artwork: "assets/projects/tournament.webp",
     name: "Mumbai Trading Tournament",
     category: "FinTech / Events",
     status: "Event initiative",
@@ -58,6 +62,7 @@ export const projects = [
   },
   {
     id: "news",
+    artwork: "assets/projects/news.webp",
     name: "News Trading Game",
     category: "Trading simulation",
     status: "Prototype",
@@ -68,6 +73,7 @@ export const projects = [
   },
   {
     id: "portfolio",
+    artwork: "assets/flux.jpg",
     name: "Personal Portfolio",
     category: "Web development",
     status: "Live",

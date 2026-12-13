@@ -1,4 +1,4 @@
-import { motion, state } from "./js/motion.js";
+import { motion } from "./js/motion.js";
 const $ = (s) => document.querySelector(s),
   lifecycle = new AbortController(),
   { signal } = lifecycle;
@@ -79,7 +79,7 @@ function type() {
 function update() {
   clearTimeout(timer);
   $("#role").textContent = roles[index];
-  if (visible && !reduced.matches && !state.paused && !document.hidden)
+  if (visible && !reduced.matches && !document.hidden)
     timer = setTimeout(type, 3200);
 }
 const heroObserver = new IntersectionObserver(([entry]) => {
@@ -89,10 +89,9 @@ const heroObserver = new IntersectionObserver(([entry]) => {
 heroObserver.observe($("#home"));
 document.addEventListener("visibilitychange", update, { signal });
 reduced.addEventListener("change", update, { signal });
-$("#pause").addEventListener("click", update, { signal });
 for (const button of document.querySelectorAll(".primary")) {
   button.onpointermove = (e) => {
-    if (e.pointerType !== "mouse" || reduced.matches || state.paused) return;
+    if (e.pointerType !== "mouse" || reduced.matches) return;
     const r = button.getBoundingClientRect();
     button.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.08}px,${(e.clientY - r.top - r.height / 2) * 0.13}px)`;
   };

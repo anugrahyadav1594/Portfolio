@@ -7,26 +7,23 @@ const config = {
   secondsPerCard: 10,
   resumeDelay: 2.8,
   desktop: {
-    width: 392,
-    height: 432,
+    width: 410,
     gap: 58,
     radius: 530,
-    y: 20,
+    y: 12,
     perspective: 2600,
     tilt: 0.14,
   },
   tablet: {
-    width: 338,
-    height: 424,
+    width: 350,
     gap: 26,
     radius: 385,
-    y: 16,
+    y: 10,
     perspective: 2100,
     tilt: 0.13,
   },
   phone: {
     width: 325,
-    height: 410,
     gap: 12,
     radius: 240,
     y: 4,
@@ -69,16 +66,14 @@ export function createDisc(stage, cards, onFront, signal) {
       const light = MathUtils.smoothstep(facing, -0.1, 1);
       // Keep the mount radial; tilt just the printed face toward the viewer
       // near the sides to compensate for perspective foreshortening.
-      const depth =
-        MathUtils.smoothstep(facing, -0.15, 0.35) * (0.62 + 0.38 * light);
-      const correction = -m[8] * 0.56;
-      const back = facing < -0.15;
-      if (card.classList.contains("back") !== back)
-        card.classList.toggle("back", back);
-      card.style.transform = `matrix3d(${m.join(",")}) rotateY(${correction}rad)`;
-      card.style.opacity = String(
-        back ? 0.3 * MathUtils.smoothstep(-facing, 0.15, 0.6) : depth,
-      );
+      const back = facing < 0;
+      // Turn the artwork outward on the far half. Fade at the edge-on
+      // crossover so neither mirrored text nor a sudden flip is visible.
+      const side = MathUtils.smoothstep(Math.abs(facing), 0, 0.32);
+      const correction = back ? Math.PI + m[8] * 0.48 : -m[8] * 0.56;
+      const scale = 0.955 + 0.045 * light;
+      card.style.transform = `matrix3d(${m.join(",")}) rotateY(${correction}rad) scale(${scale})`;
+      card.style.opacity = String(side * (back ? 0.43 : 0.72 + 0.28 * light));
       const z = String(Math.round(100 + 50 * facing));
       if (card.style.zIndex !== z) card.style.zIndex = z;
       const inactive = facing < 0.2;
@@ -98,14 +93,12 @@ export function createDisc(stage, cards, onFront, signal) {
       : w < 1120
         ? config.tablet
         : config.desktop;
-    const width = Math.min(cfg.width, w * 0.81),
-      height = cfg.height;
+    const width = Math.min(cfg.width, w * 0.86);
     const chord =
       (width + cfg.gap) / (2 * Math.sin(Math.PI / Math.max(2, count)));
     const radius =
       count === 1 ? 0 : Math.max(chord, Math.min(cfg.radius, w * 0.39));
     stage.style.setProperty("--width", width + "px");
-    stage.style.setProperty("--height", height + "px");
     stage.style.perspective = cfg.perspective + "px";
     axis.position.set(
       0,

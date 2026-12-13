@@ -11,38 +11,57 @@ function add(parent, tag, text) {
   parent.append(node);
   return node;
 }
-// Generate a different contour study for each entry, without storing previews.
-function contours(index) {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 360 108");
-  svg.setAttribute("aria-hidden", "true");
-  for (let j = 0; j < 26; j++) {
-    const path = document.createElementNS(svg.namespaceURI, "path");
-    let d = "";
-    for (let x = 0; x <= 360; x += 4) {
-      const a = x / 55 + index * 2 + j * 0.064;
-      d += `${x ? "L" : "M"}${x} ${(34 + 1.7 * j + 19 * Math.sin(a) + 10 * Math.sin(2 * a + j * 0.05)).toFixed(1)}`;
-    }
-    path.setAttribute("d", d);
-    path.setAttribute("opacity", 0.32 + j * 0.023);
-    svg.append(path);
+// Editorial artwork is decorative, not a product screenshot. The tinted
+// surface underneath also covers missing or failed preview assets.
+function showcase(card, project, index) {
+  const face = add(card, "span", "");
+  face.className = "face";
+  const cover = add(face, "span", "");
+  cover.className = "cover";
+  const source = project.thumbnail || project.artwork;
+  if (source) {
+    const image = add(cover, "img", "");
+    image.alt = "";
+    image.draggable = false;
+    image.onerror = () => image.remove();
+    image.src = source;
   }
-  return svg;
+  if (project.status) add(cover, "small", project.status);
+  const number = add(
+    cover,
+    "span",
+    String(index + 1).padStart(2, "0") +
+      " / " +
+      String(items.length).padStart(2, "0"),
+  );
+  number.className = "folio";
+  number.setAttribute("aria-hidden", "true");
+  add(face, "span", project.category).className = "category";
+  add(face, "b", project.name);
+  add(face, "span", project.shortDescription).className = "description";
+  if (project.technologies?.length) {
+    const tags = add(face, "span", "");
+    tags.className = "tags";
+    for (const tag of project.technologies.slice(0, 3)) add(tags, "span", tag);
+  }
+  const footer = add(face, "span", "");
+  footer.className = "card-foot";
+  if (project.role) add(footer, "span", project.role);
+  const action = add(footer, "strong", "Explore");
+  add(action, "span", "↗").setAttribute("aria-hidden", "true");
 }
 export function gallery(signal, reduced) {
   if (!items.length) {
     galleryRoot.hidden = true;
     return null;
   }
-  const dots = [],
-    toggle = document.querySelector("#rotation");
+  const dots = [];
   if (items.length === 1) {
     galleryRoot.querySelector(".controls").style.display = "none";
     dialog.querySelector(".switch").style.display = "none";
   }
   const announce = document.querySelector("#announce");
-  let paused = false,
-    hover = false,
+  let hover = false,
     touch = null,
     selected = 0,
     keyboard = false,
@@ -53,29 +72,7 @@ export function gallery(signal, reduced) {
     card.dataset.projectId = p.id;
     card.style.setProperty("--tone", p.accentColor);
     card.setAttribute("aria-haspopup", "dialog");
-    const face = add(card, "span", "");
-    face.className = "face";
-    const top = add(face, "small", p.status);
-    add(
-      top,
-      "span",
-      String(i + 1).padStart(2, "0") +
-        " / " +
-        String(items.length).padStart(2, "0"),
-    );
-    if (p.thumbnail) {
-      const img = add(face, "img", "");
-      img.src = p.thumbnail;
-      img.alt = "";
-    } else face.append(contours(i));
-    add(face, "b", p.name);
-    add(face, "span", p.shortDescription).className = "description";
-    const tags = add(face, "span", "");
-    tags.className = "tags";
-    for (const tag of p.technologies?.slice(0, 3) || [p.category])
-      add(tags, "span", tag);
-    const action = add(face, "strong", "View project");
-    add(action, "span", "↗");
+    showcase(card, p, i);
     card.onclick = () => open(i);
     card.onpointerenter = (e) => {
       if (e.pointerType === "mouse") hover = true;
@@ -100,6 +97,15 @@ export function gallery(signal, reduced) {
     });
   }
   const disc = createDisc(stage, cards, front, signal);
+  // Switching preferences halfway through a turn should leave a complete
+  // card in view, particularly on narrow screens.
+  reduced.addEventListener(
+    "change",
+    () => {
+      if (reduced.matches) disc.go(disc.index, true);
+    },
+    { signal },
+  );
   function navigate(i, focus = false) {
     keyboard = focus;
     manual = true;
@@ -147,29 +153,12 @@ export function gallery(signal, reduced) {
       navigate(disc.index + (dx < 0 ? 1 : -1));
     }
   };
-  function reset() {
-    toggle.hidden = reduced.matches;
-    toggle.setAttribute(
-      "aria-label",
-      paused ? "Resume rotation" : "Pause rotation",
-    );
-    toggle.classList.toggle("paused", paused);
-  }
-  toggle.onclick = () => {
-    paused = !paused;
-    disc.hold(0);
-    reset();
-  };
-  reset();
-  reduced.addEventListener("change", reset, { signal });
   return {
     axis: disc.axis,
-    tick(stopped) {
+    tick() {
       const focused = document.activeElement;
       disc.tick(
-        paused ||
-          stopped ||
-          hover ||
+        hover ||
           touch ||
           (focused.classList.contains("project") &&
             focused.matches(":focus-visible")),

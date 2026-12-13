@@ -7,7 +7,7 @@ const sections = [...document.querySelectorAll("main section")];
 const milestones = [...document.querySelectorAll(".timeline article")];
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const smooth = gsap.parseEase("sine.inOut");
-export const state = { chapter: 0, highlight: -1, paused: false };
+export const state = { chapter: 0, highlight: -1 };
 let heroCenter,
   heroSize,
   total,
@@ -128,7 +128,6 @@ export function motion(onSection, signal) {
   });
   const disc = gallery(signal, reduced);
   const canvas = document.querySelector("#continuum"),
-    pause = document.querySelector("#pause"),
     dialog = document.querySelector("dialog");
   let previousY,
     scene,
@@ -151,9 +150,9 @@ export function motion(onSection, signal) {
       last = 0;
       return;
     }
-    disc?.tick(state.paused);
+    disc?.tick();
     if (!scene || lost || !visible) return;
-    const stop = reduced.matches || state.paused;
+    const stop = reduced.matches;
     const phase = stop ? current : chapter(play.y);
     // On short phones the loop lives below the buttons, not at a fixed
     // fraction of the viewport. Keep it aligned even before morphing begins.
@@ -197,22 +196,7 @@ export function motion(onSection, signal) {
   function reset() {
     last = 0;
     dirty = true;
-    pause.hidden = reduced.matches || !scene || lost;
-    pause.setAttribute(
-      "aria-label",
-      state.paused ? "Play motion" : "Pause motion",
-    );
-    pause.classList.toggle("paused", state.paused);
-    document.body.classList.toggle("still", state.paused);
   }
-  pause.addEventListener(
-    "click",
-    () => {
-      state.paused = !state.paused;
-      reset();
-    },
-    { signal },
-  );
   reduced.addEventListener("change", reset, { signal });
   window.addEventListener(
     "pointermove",
