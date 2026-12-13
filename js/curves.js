@@ -41,6 +41,42 @@ vec3 crossSection(float a, vec4 strand){
   return vec3(offset,swell);
 }
 
+// A broad travelling bend carries the whole stream. The milestone envelope
+// compresses its cross-section, rather than pulling every tip to the rail.
+vec3 timelinePoint(float a,float lane,vec3 off){
+  float u=a/tau;
+  float nearest=1.;
+  for(int i=0;i<6;i++)nearest=min(nearest,abs(u-marks[i]));
+  float distancePx=nearest*journey.z;
+  float gather=1.-smoothstep(0.,72.,distancePx);
+  float flow=1.68*a-clock*.092;
+  float spine=.36+.105*sin(flow)+.032*off.z;
+  float twist=1.1*a+.47*sin(flow)+lane*tau/6.;
+  // Keep the stream inside the measured gutter throughout the noise cycle.
+  // Width follows the bend so even the outer fibres clear the indicators.
+  float width=mix(.28*spine+.062,.039,gather);
+  float offset=width*(cos(twist)+2.2*off.x);
+  float inset=mix(spine,.09+.028*sin(flow),.80*gather)+offset;
+  float depth=(width+.08)*sin(twist)+off.y;
+  float margin=viewport.x<=700.?13.:21.;
+  return vec3(journey.x-margin-journey.w*inset,journey.y-u*journey.z,journey.w*depth);
+}
+
+// Project nested orbits in differently inclined planes. The third coordinate
+// distinguishes the near/far arcs even where their silhouettes cross.
+vec3 orbitalPoint(float a,float lane,vec3 off){
+  float drift=clock*(.034+.006*lane);
+  float theta=a+lane*.72+drift;
+  float tilt=.34+lane*1.14+.21*sin(drift+lane);
+  float inclination=1.13+.18*cos(drift+lane*2.);
+  float radius=.97-.122*lane-.14*step(4.5,lane)+.51*off.x+.018*off.z;
+  vec2 ring=radius*vec2(cos(theta),sin(theta));
+  vec2 ellipse=vec2(ring.x,ring.y*cos(inclination));
+  vec2 orbit=mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt))*ellipse;
+  float depth=ring.y*sin(inclination)+off.y;
+  return vec3(orbit*core.y+vec2(0.,core.x),core.y*depth);
+}
+
 vec3 pose(int section,float a,float lane,vec3 off){
   float shortSide=min(viewport.x,viewport.y);
   float k=lane-2.5;
@@ -62,34 +98,12 @@ vec3 pose(int section,float a,float lane,vec3 off){
     float rise=sin(a*1.26+.34*k+clock*.105);
     return vec3((a/tau*1.4-.7)*viewport.x,(-.17+.068*k+.14*rise+.55*x+.04*drift)*shortSide,(.12*cos(a)+z)*shortSide);
   }
-  if(section==2){
-    float u=a/tau;
-    float gate=0.;
-    for(int i=0;i<6;i++){
-      float d=(u-marks[i])*journey.z;
-      gate+=exp(-d*d/(phone?2300.:2200.));
-    }
-    // Narrow near each marker, then release into a soft, asymmetric bow.
-    float bend=.41+.12*sin(2.2*a+.12*clock)+.035*drift;
-    float spread=.068*k+.48*x+.035*sin(3.*a+lane+.1*clock);
-    float inset=mix(max(.04,bend+spread),.16+.06*cos(2.*a)+.021*k+.22*x,gate);
-    return vec3(journey.x-(phone?13.:21.)-journey.w*inset,journey.y-u*journey.z,
-                journey.w*(.21*cos(2.*a+.65*k)+z));
-  }
+  if(section==2)return timelinePoint(a,lane,off);
   if(section==3){
     float r=.29+.21*x;
     return vec3((r*cos(a)+.22)*viewport.x,(.118*k+.115*sin(a)+.065*cos(a)+.12*z)*viewport.y,(r*sin(a)+z)*shortSide);
   }
-  if(section==4){
-    // Three inclined outer orbits, two inner ones and a tight polar loop.
-    float theta=a+lane*.72+clock*(.046+.008*lane);
-    float tilt=.32+lane*1.047+.16*sin(clock*(.081+.009*lane)+lane);
-    float ratio=.36+.105*cos(lane*2.+clock*.102);
-    float r=(lane<3.?.93:lane<5.?.57:.19)+.48*x+.025*drift;
-    vec2 ellipse=r*vec2(cos(theta),ratio*sin(theta));
-    vec2 orbit=mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt))*ellipse;
-    return vec3(orbit*core.y+vec2(0.,core.x),core.y*(r*sin(theta)*.76+z));
-  }
+  if(section==4)return orbitalPoint(a,lane,off);
   if(section==5){
     // Keep a clear central window for the HTML faces of the rotating disc.
     return vec3(.68*cos(a)*viewport.x,((.253+.017*k)*sin(a)+.17*x-.075)*viewport.y,(.14*sin(a)+.55*z)*shortSide);
@@ -140,7 +154,7 @@ vec4 projectThread(float u, vec4 strand){
   vec2 delta=clip.xy/clip.w*.5-pointer;
   float radius=min(viewport.x,viewport.y)*.19;
   vec2 d=delta*viewport/radius;
-  clip.xy+=delta*clip.w*.18*influence*exp(-dot(d,d)*2.);
+  clip.xy+=delta*clip.w*.18*influence*exp(-dot(d,d)*2.)*(1.-.72*dock.x-.35*dock.y);
   return clip;
 }
 `;

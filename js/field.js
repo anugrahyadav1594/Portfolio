@@ -31,7 +31,10 @@ void main(){
  float depth=clamp((1.54*viewport.y-clip.w)/min(viewport.x,viewport.y),-.36,.36);
  float phase=u-.5*hero;
  float wave=.5+.5*cos(tau*3.*phase-clock*.69+strand.z*.38);
- float light=.68+.32*wave+depth;
+ // Carry a softer pulse down the timeline and lift near orbital arcs.
+ float current=0.;
+ if(path>0.)current=.5+.5*cos(tau*2.*u-clock*.49+.16*strand.x);
+ float light=.68+.32*mix(wave,current,path)+depth*(1.+.52*orb);
  color=spectrum(phase);
  energy=(.25+.75*hero+.65*selected-.11*weight(5.))*light;
  // The opening separates bundles rather than piling them up. Preserve
@@ -58,7 +61,8 @@ void main(){
  // The first set of six junctions follows the measured timeline markers.
  if(junction){
    energy*=mix(1.,position.x<.2?2.2:0.,path);
-   gl_PointSize*=1.+.53*path+.24*orb;
+   // One guide node per orbit stands out from the finer connections.
+   gl_PointSize*=1.+.53*path+orb*(position.x < .2 ? .55 : .18);
  }
  edge=junction?1.:0.;
  #else
@@ -70,6 +74,7 @@ void main(){
  float halfSpan=mix(1.9,viewport.x<=700.?4.:(viewport.x<1120.?5.5:8.),power);
  edge=position.y*halfSpan;
  thickness=.34+.41*power+.15*depth;
+ thickness*=1.+.13*path*current+.48*orb*depth;
  gl_Position.xy+=normal*edge*2.*clip.w/viewport;
  float taper=smoothstep(.0,.15,.5+.5*cos(tau*phase+strand.z));
  energy*=power*mix(taper,1.,power);
