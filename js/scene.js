@@ -38,7 +38,7 @@ function geometry(dust, compact) {
   if (!dust) buffer.setIndex(indices);
   return buffer;
 }
-export function createScene(canvas, context) {
+export function createScene(canvas, context, disc) {
   const renderer = new T.WebGLRenderer({ canvas, context, alpha: true }),
     scene = new T.Scene(),
     camera = new T.PerspectiveCamera(36, 1, 1, 12000);
@@ -87,6 +87,7 @@ export function createScene(canvas, context) {
   );
   network.frustumCulled = false;
   scene.add(network);
+  if (disc) scene.add(disc);
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
@@ -95,7 +96,7 @@ export function createScene(canvas, context) {
     if (compact !== narrow) {
       compact = narrow;
       for (const m of scene.children) {
-        if (m === network) continue;
+        if (!m.geometry || m === network) continue;
         m.geometry.dispose();
         m.geometry = geometry(m.isPoints, compact);
         if (!m.isPoints) {
@@ -142,6 +143,7 @@ export function createScene(canvas, context) {
       renderer.render(scene, camera);
     },
     dispose() {
+      if (disc) scene.remove(disc);
       for (const mesh of scene.children) {
         mesh.geometry.dispose();
         mesh.material.dispose();

@@ -1,3 +1,4 @@
+import { gallery } from "./gallery.js";
 // Native scroll is authoritative. The playhead smooths only the field, never
 // scroll position, focus, or the nav. Section centers have a stable hold zone.
 const { gsap, ScrollTrigger } = window;
@@ -88,6 +89,17 @@ export function motion(onSection, signal) {
       .timeline({ defaults })
       .from(".copy > *", { opacity: 0.12, y: 16, stagger: 0.065 })
       .from(".rail", { opacity: 0 }, 0.22);
+    gsap.from("#gallery", {
+      scale: 0.89,
+      opacity: 0,
+      ease: "sine.out",
+      scrollTrigger: {
+        trigger: "#projects",
+        start: "top 94%",
+        end: "top 40%",
+        scrub: 0.24,
+      },
+    });
     for (const group of [
       "#about > div",
       ".timeline article",
@@ -114,6 +126,7 @@ export function motion(onSection, signal) {
       });
     }
   });
+  const disc = gallery(signal, reduced);
   const canvas = document.querySelector("#continuum"),
     pause = document.querySelector("#pause"),
     dialog = document.querySelector("dialog");
@@ -130,7 +143,9 @@ export function motion(onSection, signal) {
     last = 0,
     previous = -1;
   function render(now, delta) {
-    if (!scene || lost || !visible || document.hidden || dialog.open) return;
+    if (document.hidden || dialog.open) return;
+    disc?.tick(state.paused);
+    if (!scene || lost || !visible) return;
     const stop = reduced.matches || state.paused;
     const phase = stop ? current : chapter(play.y);
     // On short phones the loop lives below the buttons, not at a fixed
@@ -235,6 +250,7 @@ export function motion(onSection, signal) {
     },
     { signal },
   );
+  gsap.ticker.add(render);
   const gl = canvas.getContext("webgl2", {
     alpha: true,
     powerPreference: "low-power",
@@ -244,11 +260,10 @@ export function motion(onSection, signal) {
     import("./scene.js")
       .then(({ createScene }) => {
         if (signal.aborted) return;
-        scene = createScene(canvas, gl);
+        scene = createScene(canvas, gl, disc?.axis);
         reset();
         render(0, 0);
         document.body.classList.add("webgl");
-        gsap.ticker.add(render);
       })
       .catch(fallback);
   signal.addEventListener("abort", () => {

@@ -961,102 +961,179 @@ main > section:not(#home) {
   align-content: center;
 }
 main > section#projects {
-  padding-block: 42px 60px;
+  padding-block: clamp(16px, calc(100svh - 850px), 42px) 60px;
   overflow: clip;
-  min-height: 96svh;
+  min-height: calc(100svh - 90px);
 }
 #projects h2 {
   font-size: clamp(42px, 5vw, 74px);
   margin: 10px auto 18px;
 }
+#gallery {
+  position: relative;
+}
 #stage {
-  height: 488px;
+  height: calc(var(--height, 432px) + 108px);
   display: grid;
   place-items: center;
-  perspective: 1350px;
   touch-action: pan-y pinch-zoom;
+  isolation: isolate;
+}
+.platform {
+  grid-area: 1/1;
+  position: absolute;
+  width: min(90%, 1240px);
+  height: 138px;
+  bottom: 6px;
+  pointer-events: none;
+  border: 1px solid #8f83ff66;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #625ff646, transparent 70%);
+  box-shadow:
+    0 6px 24px #6462ff22,
+    inset 0 -6px 20px #5976ff18;
+}
+.platform:before,
+.platform:after {
+  content: "";
+  position: absolute;
+  inset: 7% 3%;
+  border: 1px solid #66dcff4d;
+  border-radius: 50%;
+}
+.platform:after {
+  inset: -12% -4%;
+  border: 1px dashed #b991ff38;
 }
 .project {
   grid-area: 1/1;
   position: relative;
+  width: var(--width);
+  height: var(--height);
   text-align: left;
-  width: clamp(310px, 32vw, 432px);
-  height: 438px;
-  padding: 26px 30px;
-  border: 1px solid #ffffff2e;
+  transition: none;
+  will-change: transform, opacity;
+  outline: none;
+}
+.project:before,
+.face {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--tone) 55%, #21253b);
   border-radius: 24px;
   background:
     radial-gradient(
-      ellipse 100% 66% at 40% 0%,
-      color-mix(in srgb, var(--tone) 18%, transparent),
-      transparent
+      ellipse at 50% 10%,
+      color-mix(in srgb, var(--tone) 16%, transparent),
+      transparent 62%
     ),
-    #0b0d18f7;
+    linear-gradient(#101323, #090a13);
+  box-shadow:
+    0 18px 50px #0006,
+    inset 0 1px 1px #ffffff21,
+    0 0 32px color-mix(in srgb, var(--tone) 10%, transparent);
+}
+.project.back:before {
+  content: "";
+}
+.back .face {
+  visibility: hidden;
+}
+.face {
   display: flex;
   flex-direction: column;
-  box-shadow: 0 22px 50px #02030a99;
-  z-index: calc(4 - var(--depth));
-  transform: translate3d(
-      calc(var(--slot) * min(34vw, 468px)),
-      0,
-      calc(var(--depth) * -190px)
-    )
-    rotateY(calc(var(--slot) * -19deg));
+  padding: 22px 26px;
   transition:
-    transform 0.65s var(--ease),
-    opacity 0.45s,
-    filter 0.4s,
-    border-color 0.4s,
-    translate 0.4s;
-  filter: brightness(0.73);
+    transform 0.35s var(--ease),
+    box-shadow 0.35s,
+    border-color 0.35s;
+  overflow: hidden;
 }
-.project.front {
-  border-color: color-mix(in srgb, var(--tone) 66%, transparent);
-  filter: none;
-}
-.project:hover,
-.project:focus-visible {
-  translate: 0 -6px;
-  filter: brightness(1.12);
+.project:not([inert]):is(:hover, :focus-visible) .face {
+  transform: translateY(-4px) scale(1.018);
   border-color: var(--tone);
+  box-shadow: 0 0 38px color-mix(in srgb, var(--tone) 26%, transparent);
 }
-.project.far {
-  opacity: 0;
-  pointer-events: none;
+.project:focus-visible .face {
+  outline: 2px solid white;
+  outline-offset: 3px;
 }
-.project svg {
-  width: calc(100% + 60px);
-  height: 106px;
-  margin: 8px -30px;
+.face small,
+.face strong,
+.tags {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.face small {
+  font-size: 12px;
   color: var(--tone);
-  stroke-width: 0.86;
+  font-weight: 530;
 }
-.project small {
+.face small:before {
+  content: "";
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--tone);
+  background: var(--tone);
+}
+.face small span {
+  margin-left: auto;
   font: 12px monospace;
-  color: var(--tone);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  color: #bcc0da;
+  letter-spacing: 0.09em;
 }
-.project b {
-  font-weight: 550;
+.face svg,
+.face img {
+  width: calc(100% + 52px);
+  height: 116px;
+  margin: 6px -26px 14px;
+  color: var(--tone);
+  stroke-width: 0.92;
+  object-fit: cover;
+  background: radial-gradient(
+    ellipse at 55% 52%,
+    color-mix(in srgb, var(--tone) 20%, transparent),
+    transparent 72%
+  );
+}
+.face b {
+  font-size: 26px;
   letter-spacing: -0.045em;
-  font-size: clamp(23px, 2vw, 30px);
-  line-height: 1.08;
+  font-weight: 560;
+  line-height: 1.1;
+  text-wrap: balance;
 }
-.project span {
+.face .description {
+  margin: 12px 0 15px;
   font-size: 15px;
-  line-height: 1.5;
-  color: #c0c4d6;
-  margin-top: 12px;
+  line-height: 1.48;
+  color: #c3c7d9;
 }
-.project .tags {
-  font-size: 13px;
+.tags {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tags span {
+  font-size: 11px;
+  color: #d1d3ee;
+  border: 1px solid #ffffff20;
+  background: #ffffff06;
+  padding: 3px 9px;
+  border-radius: 12px;
+}
+.face strong {
   color: var(--tone);
-}
-.project strong {
-  font-size: 14px;
-  font-weight: 500;
   margin-top: auto;
+  font-size: 14px;
+  font-weight: 530;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+}
+.face strong span {
+  font-size: 18px;
 }
 .controls,
 #dots {
@@ -1065,53 +1142,79 @@ main > section#projects {
   justify-content: center;
 }
 .controls {
-  gap: 24px;
+  gap: 18px;
+  position: relative;
+  margin-top: 4px;
 }
 .controls > button {
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   line-height: 1;
   border-radius: 50%;
   background: #0d0e19aa;
-  border: 1px solid #ffffff2e;
-  font-size: 22px;
+  border: 1px solid #ffffff36;
+  font-size: 21px;
 }
 .controls > button:hover {
   border-color: var(--accent);
 }
+#rotation {
+  color: #b8bfdc;
+  border-color: transparent;
+  background: none;
+}
+#rotation svg {
+  width: 18px;
+  stroke-width: 3;
+  vertical-align: middle;
+}
+#rotation.paused svg {
+  display: none;
+}
+#rotation.paused:before {
+  content: "▶";
+  font-size: 14px;
+}
+#dots {
+  max-width: 45vw;
+  flex-wrap: wrap;
+}
 #dots button {
-  width: 26px;
+  width: 24px;
   height: 44px;
   display: grid;
   place-items: center;
 }
 #dots button:before {
   content: "";
-  height: 6px;
   width: 6px;
-  border-radius: 4px;
-  background: #656781;
-  transition: 0.28s;
+  height: 6px;
+  background: #777892;
+  border-radius: 8px;
+  transition: 0.3s;
 }
-#dots button[aria-pressed="true"]:before {
-  width: 23px;
+#dots [aria-pressed="true"]:before {
+  width: 21px;
   background: var(--accent);
 }
+@media (max-width: 1119px) {
+  .face {
+    padding: 20px;
+  }
+  .face svg,
+  .face img {
+    margin-inline: -20px;
+    width: calc(100% + 40px);
+    height: 105px;
+  }
+  .face b {
+    font-size: 23px;
+  }
+  .face .description {
+    font-size: 14px;
+  }
+}
 @media (max-width: 890px) {
-  .project {
-    width: 330px;
-  }
-  .project:not(.front) {
-    filter: brightness(0.54);
-  }
-  .project {
-    transform: translate3d(
-        calc(var(--slot) * 330px),
-        0,
-        calc(var(--depth) * -170px)
-      )
-      rotateY(calc(var(--slot) * -18deg));
-  }
   .tools {
     column-gap: 10%;
   }
@@ -1134,33 +1237,23 @@ main > section#projects {
   .tools article {
     background: linear-gradient(110deg, #080914da, transparent);
   }
-  .project {
-    width: min(82vw, 336px);
-    height: 423px;
-    padding: 22px;
-    transform: translate3d(
-        calc(var(--slot) * min(85vw, 355px)),
-        0,
-        calc(var(--depth) * -134px)
-      )
-      rotateY(calc(var(--slot) * -18deg));
-  }
-  .project svg {
-    width: calc(100% + 44px);
-    margin-inline: -22px;
-    height: 92px;
-  }
-  .project span {
-    font-size: 14px;
-  }
-  .project .tags {
-    font-size: 12px;
-  }
   #stage {
-    height: 456px;
+    height: calc(var(--height) + 66px);
+  }
+  .platform {
+    height: 72px;
+    width: 98%;
   }
   .controls {
-    gap: 14px;
+    gap: 8px;
+  }
+
+  .face svg,
+  .face img {
+    height: 96px;
+  }
+  .tags span {
+    padding: 3px 7px;
   }
   #projects h2 {
     margin-bottom: 6px;
@@ -1220,14 +1313,14 @@ main > section#projects {
 
 @media (max-height: 790px) {
   main > section#projects {
-    padding-top: 18px;
+    padding-top: 12px;
   }
   #projects h2 {
     margin-bottom: 0;
     font-size: 46px;
   }
   #stage {
-    height: 461px;
+    height: calc(var(--height) + 68px);
   }
 }
 @media (max-height: 790px) and (max-width: 700px) {
@@ -1235,6 +1328,6 @@ main > section#projects {
     font-size: 38px;
   }
   #stage {
-    height: 448px;
+    height: calc(var(--height) + 58px);
   }
 }

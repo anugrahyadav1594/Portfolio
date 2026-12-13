@@ -1,10 +1,10 @@
+import { createDisc } from "./disc.js";
 import { projects } from "../projects.js";
 import { show } from "./panel.js";
 const items = projects.filter((p) => p.published !== false);
 const stage = document.querySelector("#stage"),
-  gallery = document.querySelector("#gallery"),
+  galleryRoot = document.querySelector("#gallery"),
   dialog = document.querySelector("dialog");
-let selected = 0;
 function add(parent, tag, text) {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -29,75 +29,156 @@ function contours(index) {
   }
   return svg;
 }
-const dots = [];
-const cards = items.map((p, i) => {
-  const card = add(stage, "button", "");
-  card.className = "project";
-  card.style.setProperty("--tone", p.accentColor);
-  card.setAttribute("aria-haspopup", "dialog");
-  add(card, "small", String(i + 1).padStart(2, "0") + "  /  " + p.status);
-  card.append(contours(i));
-  add(card, "b", p.name);
-  add(card, "span", p.shortDescription);
-  add(
-    card,
-    "span",
-    (p.technologies?.slice(0, 3) || [p.category]).join("  ·  "),
-  ).className = "tags";
-  add(card, "strong", "View project  ↗");
-  card.onclick = () => open(i);
-  const dot = add(document.querySelector("#dots"), "button", "");
-  dot.setAttribute("aria-label", "Select " + p.name);
-  dot.onclick = () => select(i);
-  dots.push(dot);
-  return card;
-});
-function select(i, focus = false) {
-  const n = items.length;
-  selected = (i + n) % n;
-  cards.forEach((card, j) => {
-    const d = ((j - selected + n + Math.floor(n / 2)) % n) - Math.floor(n / 2);
-    card.style.setProperty("--slot", Math.max(-2, Math.min(2, d)));
-    card.style.setProperty("--depth", Math.min(2, Math.abs(d)));
-    card.classList.toggle("front", !d);
-    card.classList.toggle("far", Math.abs(d) > 1);
-    card.inert = Math.abs(d) > 1;
-    card.tabIndex = d ? -1 : 0;
-    dots[j].setAttribute("aria-pressed", String(!d));
-  });
-  document.querySelector("#announce").textContent =
-    `${selected + 1} of ${n}: ${items[selected].name}`;
-  if (focus) cards[selected].focus({ preventScroll: true });
-}
-function open(i) {
-  select(i);
-  show(items[selected], () => cards[selected].focus({ preventScroll: true }));
-}
-const step = (dir) => select(selected + dir);
-document.querySelector("#prev").onclick = () => step(-1);
-document.querySelector("#next").onclick = () => step(1);
-dialog
-  .querySelectorAll(".switch button")
-  .forEach((btn, i) => (btn.onclick = () => open(selected + (i ? 1 : -1))));
-for (const node of [dialog, gallery])
-  node.onkeydown = (e) => {
-    if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
-    e.preventDefault();
-    const next = selected + (e.key === "ArrowLeft" ? -1 : 1);
-    if (node === dialog) open(next);
-    else select(next, true);
-  };
-let start;
-stage.ontouchstart = (e) => (start = e.touches[0]);
-stage.ontouchend = (e) => {
-  const end = e.changedTouches[0],
-    dx = end.clientX - start.clientX;
-  if (
-    Math.abs(dx) > 40 &&
-    Math.abs(dx) > Math.abs(end.clientY - start.clientY)
-  ) {
-    e.preventDefault();
-    step(dx < 0 ? 1 : -1);
+export function gallery(signal, reduced) {
+  if (!items.length) {
+    galleryRoot.hidden = true;
+    return null;
   }
-};
-select(0);
+  const dots = [],
+    toggle = document.querySelector("#rotation");
+  if (items.length === 1) {
+    galleryRoot.querySelector(".controls").style.display = "none";
+    dialog.querySelector(".switch").style.display = "none";
+  }
+  const announce = document.querySelector("#announce");
+  let paused = false,
+    hover = false,
+    touch = null,
+    selected = 0,
+    keyboard = false,
+    manual = false;
+  const cards = items.map((p, i) => {
+    const card = add(stage, "button", "");
+    card.className = "project";
+    card.dataset.projectId = p.id;
+    card.style.setProperty("--tone", p.accentColor);
+    card.setAttribute("aria-haspopup", "dialog");
+    const face = add(card, "span", "");
+    face.className = "face";
+    const top = add(face, "small", p.status);
+    add(
+      top,
+      "span",
+      String(i + 1).padStart(2, "0") +
+        " / " +
+        String(items.length).padStart(2, "0"),
+    );
+    if (p.thumbnail) {
+      const img = add(face, "img", "");
+      img.src = p.thumbnail;
+      img.alt = "";
+    } else face.append(contours(i));
+    add(face, "b", p.name);
+    add(face, "span", p.shortDescription).className = "description";
+    const tags = add(face, "span", "");
+    tags.className = "tags";
+    for (const tag of p.technologies?.slice(0, 3) || [p.category])
+      add(tags, "span", tag);
+    const action = add(face, "strong", "View project");
+    add(action, "span", "↗");
+    card.onclick = () => open(i);
+    card.onpointerenter = (e) => {
+      if (e.pointerType === "mouse") hover = true;
+    };
+    card.onpointerleave = (e) => {
+      if (e.pointerType === "mouse") {
+        hover = false;
+        disc.hold(0.45);
+      }
+    };
+    const dot = add(document.querySelector("#dots"), "button", "");
+    dot.setAttribute("aria-label", "Select " + p.name);
+    dot.onclick = () => navigate(i);
+    dots.push(dot);
+    return card;
+  });
+  function front(index) {
+    cards.forEach((card, i) => {
+      card.classList.toggle("front", i === index);
+      card.tabIndex = i === index ? 0 : -1;
+      dots[i].setAttribute("aria-pressed", String(i === index));
+    });
+  }
+  const disc = createDisc(stage, cards, front, signal);
+  function navigate(i, focus = false) {
+    keyboard = focus;
+    manual = true;
+    disc.go(i, reduced.matches);
+    const index = disc.index;
+    announce.textContent = `${index + 1} of ${items.length}: ${items[index].name}`;
+  }
+  function open(i) {
+    selected = (i + items.length) % items.length;
+    keyboard = false;
+    manual = false;
+    show(items[selected], () => {
+      if (dialog.open || selected !== disc.index) return;
+      disc.hold();
+      cards[selected].focus({ preventScroll: true });
+      hover =
+        cards[selected].matches(":hover") &&
+        matchMedia("(hover:hover)").matches;
+    });
+    disc.go(selected, true);
+  }
+  document.querySelector("#prev").onclick = () => navigate(disc.index - 1);
+  document.querySelector("#next").onclick = () => navigate(disc.index + 1);
+  dialog
+    .querySelectorAll(".switch button")
+    .forEach((btn, i) => (btn.onclick = () => open(selected + (i ? 1 : -1))));
+  for (const node of [dialog, galleryRoot])
+    node.onkeydown = (e) => {
+      if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+      e.preventDefault();
+      const dir = e.key === "ArrowLeft" ? -1 : 1;
+      if (node === dialog) open(selected + dir);
+      else navigate(disc.index + dir, true);
+    };
+  stage.ontouchstart = (e) => (touch = e.touches[0]);
+  stage.ontouchcancel = () => (touch = null);
+  stage.ontouchend = (e) => {
+    if (!touch) return;
+    const end = e.changedTouches[0],
+      dx = end.clientX - touch.clientX,
+      dy = end.clientY - touch.clientY;
+    touch = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      if (e.cancelable) e.preventDefault();
+      navigate(disc.index + (dx < 0 ? 1 : -1));
+    }
+  };
+  function reset() {
+    toggle.hidden = reduced.matches;
+    toggle.setAttribute(
+      "aria-label",
+      paused ? "Resume rotation" : "Pause rotation",
+    );
+    toggle.classList.toggle("paused", paused);
+  }
+  toggle.onclick = () => {
+    paused = !paused;
+    disc.hold(0);
+    reset();
+  };
+  reset();
+  reduced.addEventListener("change", reset, { signal });
+  return {
+    axis: disc.axis,
+    tick(stopped) {
+      const focused = document.activeElement;
+      disc.tick(
+        paused ||
+          stopped ||
+          hover ||
+          touch ||
+          (focused.classList.contains("project") &&
+            focused.matches(":focus-visible")),
+        reduced.matches,
+      );
+      if (manual && disc.settled) {
+        manual = false;
+        if (keyboard) cards[disc.index].focus({ preventScroll: true });
+      }
+    },
+  };
+}

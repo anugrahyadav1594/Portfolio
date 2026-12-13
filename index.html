@@ -327,11 +327,12 @@
           <h2>Selected <em>work.</em></h2>
         </div>
         <div id="gallery" role="group" aria-label="Projects" aria-roledescription="carousel">
-          <div id="stage"></div>
+          <div id="stage"><div class="platform" aria-hidden="true"></div></div>
           <div class="controls">
             <button type="button" id="prev" aria-label="Previous project">←</button>
             <div id="dots"></div>
             <button type="button" id="next" aria-label="Next project">→</button>
+            <button type="button" id="rotation" aria-label="Pause rotation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12m6-12v12"/></svg></button>
           </div>
           <span class="sr" aria-live="polite" id="announce"></span>
         </div>

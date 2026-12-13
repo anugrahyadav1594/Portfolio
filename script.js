@@ -1,4 +1,3 @@
-import "./js/gallery.js";
 import { motion, state } from "./js/motion.js";
 const $ = (s) => document.querySelector(s),
   lifecycle = new AbortController(),
