@@ -138,12 +138,19 @@ export function motion(onSection, signal) {
     time = 0,
     x = 0,
     y = 0,
+    influence = 0,
+    over = false,
     tx = 0,
     ty = 0,
     last = 0,
     previous = -1;
+  // Reuse the same snapshot for the lifetime of the persistent renderer.
+  const frame = {};
   function render(now, delta) {
-    if (document.hidden || dialog.open) return;
+    if (document.hidden || dialog.open) {
+      last = 0;
+      return;
+    }
     disc?.tick(state.paused);
     if (!scene || lost || !visible) return;
     const stop = reduced.matches || state.paused;
@@ -163,28 +170,32 @@ export function motion(onSection, signal) {
       return;
     if (!stop && !dirty && innerWidth < 900 && now - last < 0.03) return;
     previousY = heroY;
-    const dt = Math.min(0.07, now - last);
+    const dt = last ? Math.min(0.18, now - last) : 0;
     last = now;
     dirty = false;
     previous = phase;
     if (!stop) {
       time += dt;
+      influence += (Number(over) - influence) * (1 - Math.exp(-dt * 4));
       x += (tx - x) * (1 - Math.exp(-dt * 5));
       y += (ty - y) * (1 - Math.exp(-dt * 5));
     }
     state.chapter = phase;
-    scene.draw(
-      phase,
-      time,
-      stop ? 0 : x,
-      stop ? 0 : y,
-      state.highlight,
-      delta,
-      heroY,
-      heroSize,
-    );
+    frame.chapter = phase;
+    frame.clock = time;
+    frame.x = stop ? 0 : x;
+    frame.y = stop ? 0 : y;
+    frame.highlight = state.highlight;
+    frame.deltaMs = delta;
+    frame.heroY = heroY;
+    frame.heroSize = heroSize;
+    frame.influence = stop ? 0 : influence;
+    frame.still = stop;
+    frame.elapsed = dt;
+    scene.draw(frame);
   }
   function reset() {
+    last = 0;
     dirty = true;
     pause.hidden = reduced.matches || !scene || lost;
     pause.setAttribute(
@@ -207,19 +218,38 @@ export function motion(onSection, signal) {
     "pointermove",
     (e) => {
       if (e.pointerType === "mouse" && innerWidth > 900) {
+        over = true;
         tx = e.clientX / innerWidth - 0.5;
         ty = e.clientY / innerHeight - 0.5;
       }
     },
     { signal },
   );
+  function release() {
+    over = false;
+    tx = ty = 0;
+  }
+  document.documentElement.addEventListener("pointerleave", release, {
+    signal,
+  });
+  window.addEventListener("blur", release, { signal });
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      last = 0;
+      dirty = true;
+    },
+    { signal },
+  );
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    last = 0;
     dirty = true;
   });
   observer.observe(canvas);
   const resize = new ResizeObserver(() => {
     refresh();
+    if (innerWidth <= 900) release();
     scene?.resize();
     dirty = true;
   });

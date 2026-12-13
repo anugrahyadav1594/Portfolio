@@ -1,110 +1,68 @@
 import * as T from "./three-0.170.0.js";
 import { vertex, fragment } from "./field.js";
+import { bundles, rows, filamentGeometry, connections } from "./filaments.js";
+import { tracerGeometry } from "./tracers.js";
 
-// A lane has five anchor points shared by the particles and the network.
-const anchor = (lane, i) => (i + 0.13 * lane) / 5;
-function connections() {
-  const vertices = [];
-  for (let i = 0; i < 5; i++)
-    for (let lane = 0; lane < 5; lane++) {
-      vertices.push(anchor(lane, i), 0, lane, anchor(lane + 1, i), 0, lane + 1);
-    }
-  const buffer = new T.BufferGeometry();
-  buffer.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
-  return buffer;
-}
-function geometry(dust, compact) {
-  const points = [],
-    indices = [],
-    length = compact ? 128 : 256,
-    across = compact ? 4 : 8;
-  for (let lane = 0; lane < 6; lane++) {
-    if (dust) {
-      for (let i = 0; i < 5; i++) points.push(anchor(lane, i), 0, lane + 6);
-      for (let n = 0; n < (compact ? 180 : 660); n++)
-        points.push(Math.random(), Math.random() * 2 - 1, lane);
-      continue;
-    }
-    for (let i = 0; i <= length; i++)
-      for (let j = 0; j <= across; j++) {
-        const n = points.length / 3,
-          prev = n - across - 1;
-        points.push(i / length, (2 * j) / across - 1, lane);
-        if (i && j) indices.push(prev - 1, prev, n, prev - 1, n, n - 1);
-      }
-  }
-  const buffer = new T.BufferGeometry();
-  buffer.setAttribute("position", new T.Float32BufferAttribute(points, 3));
-  if (!dust) buffer.setIndex(indices);
-  return buffer;
-}
 export function createScene(canvas, context, disc) {
-  const renderer = new T.WebGLRenderer({ canvas, context, alpha: true }),
-    scene = new T.Scene(),
+  const renderer = new T.WebGLRenderer({ canvas, context, alpha: true });
+  const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(36, 1, 1, 12000);
   const uniforms = {
     heroFrame: { value: new T.Vector2() },
     chapter: { value: 0 },
     clock: { value: 0 },
-    highlight: { value: -1 },
+    highlights: { value: new Float32Array(bundles) },
     viewport: { value: new T.Vector2() },
     pixelRatio: { value: 1 },
+    pointer: { value: new T.Vector2() },
+    influence: { value: 0 },
+    detail: { value: rows },
   };
-  let compact = innerWidth < 900,
-    limit = 1.6,
-    slow = 0,
-    distance;
-  for (const dust of [false, true]) {
+  function layer(Type, geometry, defines) {
     const material = new T.ShaderMaterial({
       uniforms,
       vertexShader: vertex,
       fragmentShader: fragment,
-      defines: dust ? { DUST: 1 } : compact ? { SIMPLE: 1 } : {},
+      defines,
       blending: T.AdditiveBlending,
       side: T.DoubleSide,
       transparent: true,
       depthWrite: false,
     });
     material.forceSinglePass = true;
-    const mesh = new (dust ? T.Points : T.Mesh)(
-      geometry(dust, compact),
-      material,
-    );
-    mesh.frustumCulled = false;
-    scene.add(mesh);
+    const object = new Type(geometry, material);
+    object.frustumCulled = false;
+    scene.add(object);
+    return object;
   }
-  const network = new T.LineSegments(
-    connections(),
-    new T.ShaderMaterial({
-      vertexShader: vertex,
-      fragmentShader: fragment,
-      uniforms,
-      defines: { EDGES: 1 },
-      blending: T.AdditiveBlending,
-      transparent: true,
-      depthWrite: false,
-    }),
+  const threads = layer(
+    T.Mesh,
+    filamentGeometry(innerWidth <= 700 ? 168 : 256),
+    {},
   );
-  network.frustumCulled = false;
-  scene.add(network);
+  const dust = layer(T.Points, tracerGeometry(), { DUST: 1 });
+  const network = layer(T.LineSegments, connections(), { EDGES: 1 });
   if (disc) scene.add(disc);
+  let targetRows = rows,
+    tier = 0,
+    distance,
+    limit = 1.55,
+    slow = 0;
+  function density(detail) {
+    // Fade a row before dropping it from both draws. No new geometry or
+    // buffer uploads, even when frame pressure changes the quality tier.
+    uniforms.detail.value = detail;
+    const count = Math.ceil(detail);
+    threads.geometry.instanceCount = count * bundles;
+    dust.geometry.setDrawRange(0, dust.geometry.userData.counts[count - 1]);
+  }
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
-    const narrow = w < 900 || limit < 0.75;
-    if (compact !== narrow) {
-      compact = narrow;
-      for (const m of scene.children) {
-        if (!m.geometry || m === network) continue;
-        m.geometry.dispose();
-        m.geometry = geometry(m.isPoints, compact);
-        if (!m.isPoints) {
-          m.material.defines = compact ? { SIMPLE: 1 } : {};
-          m.material.needsUpdate = true;
-        }
-      }
-    }
+    const full = w <= 700 ? 6 : w < 1120 ? 10 : rows;
+    targetRows = Math.max(5, Math.round(full * (1 - tier * 0.22)));
+    density(Math.min(full, uniforms.detail.value));
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     distance = h / (2 * Math.tan(Math.PI / 10));
@@ -112,42 +70,71 @@ export function createScene(canvas, context, disc) {
     const ratio = Math.min(
       devicePixelRatio,
       limit,
-      compact ? 1.1 : 1.55,
+      w <= 700 ? 1.2 : 1.55,
       Math.sqrt(2500000 / (w * h)),
     );
     uniforms.pixelRatio.value = ratio;
-    renderer.setPixelRatio(ratio);
-    renderer.setSize(w, h, false);
+    renderer.setDrawingBufferSize(w, h, ratio);
   }
   resize();
+  density(targetRows);
   return {
     resize,
-    draw(chapter, clock, x, y, highlight, dt, heroY, heroSize) {
-      slow = dt > 42 ? slow + 1 : Math.max(0, slow - 1);
-      if (slow > 16 && limit > 0.7) {
-        limit = Math.max(0.68, uniforms.pixelRatio.value * 0.8);
+    draw(frame) {
+      const {
+        chapter,
+        clock,
+        x,
+        y,
+        highlight,
+        deltaMs,
+        elapsed,
+        heroY,
+        heroSize,
+        influence,
+        still,
+      } = frame;
+      // Adapt only on sustained frame pressure, never on occasional stills.
+      slow = !still && deltaMs > 46 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow > 14 && tier < 2) {
+        tier++;
+        limit = Math.max(0.72, uniforms.pixelRatio.value * 0.83);
         slow = 0;
         resize();
+      }
+      const detail = uniforms.detail.value;
+      if (detail !== targetRows) {
+        const step = Math.min(0.55, elapsed * 4);
+        density(
+          still
+            ? targetRows
+            : detail + Math.max(-step, Math.min(step, targetRows - detail)),
+        );
       }
       uniforms.heroFrame.value.set(heroY, heroSize);
       uniforms.chapter.value = chapter;
       uniforms.clock.value = clock;
-      uniforms.highlight.value = highlight;
-      const z = distance * (1 + 0.036 * Math.sin(chapter * Math.PI));
-      camera.position.set(x * z * 0.15, y * z * 0.12, z);
+      const ease = still ? 1 : 1 - Math.exp(-elapsed * 9);
+      const lights = uniforms.highlights.value;
+      for (let i = 0; i < bundles; i++)
+        lights[i] += (Number(i === highlight) - lights[i]) * ease;
+      uniforms.pointer.value.set(x, -y);
+      uniforms.influence.value = influence;
+      const z = distance * (1 + 0.03 * Math.sin(chapter * Math.PI));
+      camera.position.set(x * z * 0.105, y * z * 0.085, z);
       camera.lookAt(0, 0, 0);
       camera.rotateZ(
-        0.032 * Math.sin(chapter * 2) + 0.013 * Math.sin(clock * 0.25),
+        0.027 * Math.sin(chapter * 2) + 0.012 * Math.sin(clock * 0.128),
       );
-      network.visible = chapter > 2.4 && chapter < 4.6;
+      network.visible = chapter > 2 && chapter < 5;
       renderer.render(scene, camera);
     },
     dispose() {
-      if (disc) scene.remove(disc);
-      for (const mesh of scene.children) {
-        mesh.geometry.dispose();
-        mesh.material.dispose();
+      for (const object of [threads, dust, network]) {
+        object.geometry.dispose();
+        object.material.dispose();
       }
+      scene.clear();
       renderer.dispose();
     },
   };
