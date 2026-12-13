@@ -1,500 +1,378 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anugrah Yadav — Founder · Product Designer · Engineer</title>
-  <meta name="description" content="Anugrah Yadav is a startup founder, product designer and software engineer building AI-powered products that solve real-world problems." />
-  <meta name="theme-color" content="#050505" />
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anugrah Yadav — Founder · Product Designer · Engineer</title>
+    <meta
+      name="description"
+      content="Anugrah Yadav is a startup founder, product designer and software engineer building AI-powered products that solve real-world problems."
+    >
+    <meta name="theme-color" content="#050505">
 
-  <!-- Favicon (inline SVG) -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300D1FF'/%3E%3Cstop offset='1' stop-color='%237B61FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23050505'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='30' font-weight='700' text-anchor='middle' fill='url(%23g)'%3EA%3C/text%3E%3C/svg%3E" />
+    <!-- Favicon (inline SVG) -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300D1FF'/%3E%3Cstop offset='1' stop-color='%237B61FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23050505'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='30' font-weight='700' text-anchor='middle' fill='url(%23g)'%3EA%3C/text%3E%3C/svg%3E"
+    >
 
-  <!-- Fonts: Space Grotesk (display) + Inter (body) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-
-  <a class="skip-link" href="#main">Skip to content</a>
-  <div class="progress" id="progress" aria-hidden="true"></div>
-
-  <!-- ================= BACKGROUND LAYERS ================= -->
-  <div class="bg" aria-hidden="true">
-    <div class="bg-blob bg-blob--1"></div>
-    <div class="bg-blob bg-blob--2"></div>
-    <div class="bg-blob bg-blob--3"></div>
-    <div class="bg-grid"></div>
-    <canvas id="particles"></canvas>
-  </div>
-
-  <!-- ================= SVG ICON SPRITE ================= -->
-  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
-    <defs>
-      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 7-4.5 5 4.5 5"/><path d="m15.5 7 4.5 5-4.5 5"/></symbol>
-      <symbol id="i-html" viewBox="0 0 24 24"><path d="M12 2.8 20 5.3 18.4 17 12 21.2 5.6 17 4 5.3Z"/><path d="M9.2 9h5.6l-.4 3.2H9.6"/><path d="M10 15.6h4"/></symbol>
-      <symbol id="i-css" viewBox="0 0 24 24"><path d="M12 2.8 20 5.3 18.4 17 12 21.2 5.6 17 4 5.3Z"/><path d="M9.2 9h5.6l-.4 3H9.7"/><path d="m10.2 15.5 1.8 1.8 2.6-2.9"/></symbol>
-      <symbol id="i-java" viewBox="0 0 24 24"><path d="M5.5 9.5h11v4.7a4.3 4.3 0 0 1-4.3 4.3H9.8a4.3 4.3 0 0 1-4.3-4.3Z"/><path d="M16.5 10.5h.9a2.6 2.6 0 0 1 0 5.2h-1.2"/><path d="M8.4 3.2v1.6"/><path d="M11.6 3.2v1.6"/><path d="M14.8 3.2v1.6"/></symbol>
-      <symbol id="i-c" viewBox="0 0 24 24"><path d="M15.6 8.2a5.9 5.9 0 1 0 0 7.6"/></symbol>
-      <symbol id="i-device" viewBox="0 0 24 24"><rect x="7.2" y="3.5" width="9.6" height="17" rx="2.2"/><path d="M11 17.6h2"/></symbol>
-      <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3.8 1.9 4.6 4.6 1.9-4.6 1.9L12 16.8l-1.9-4.6-4.6-1.9 4.6-1.9Z"/><path d="m18.4 15.4.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/></symbol>
-      <symbol id="i-a11y" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="7.9" r="1.5"/><path d="M12 9.4v5.6"/><path d="M8.9 11.5 12 12.7l3.1-1.2"/><path d="M12 15v3.4"/></symbol>
-      <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M3.5 9.6h17"/><path d="M9.8 9.6V19.5"/></symbol>
-      <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6.6" rx="1.8"/><rect x="4" y="13.4" width="16" height="6.6" rx="1.8"/><path d="M7.2 7.3h.01"/><path d="M7.2 16.7h.01"/></symbol>
-      <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M12 3.4a6.2 6.2 0 0 0-3.7 11.2c.8.6 1.2 1.2 1.2 1.9h5c0-.7.4-1.3 1.2-1.9A6.2 6.2 0 0 0 12 3.4Z"/><path d="M9.4 19.6h5.2"/><path d="M10.4 21.4h3.2"/></symbol>
-      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.6 8.2 4.4L12 12.4 3.8 8Z"/><path d="m3.8 12.4 8.2 4.4 8.2-4.4"/><path d="m3.8 16.8 8.2 4.4 8.2-4.4"/></symbol>
-      <symbol id="i-pen" viewBox="0 0 24 24"><path d="m14.7 5.2 4.1 4.1L9.2 18.9l-4.8 1 1-4.8Z"/><path d="m12.7 7.2 4.1 4.1"/></symbol>
-      <symbol id="i-figma" viewBox="0 0 24 24"><path d="M9.6 3h2.4a2.2 2.2 0 0 1 0 4.4H9.6Z"/><circle cx="12" cy="5.2" r="2.2"/><path d="M9.6 7.4h2.4a2.2 2.2 0 0 1 0 4.4H9.6Z"/><path d="M9.6 11.8h2.4a2.2 2.2 0 0 1 0 4.4H9.6Z"/><circle cx="12" cy="14" r="2.2"/></symbol>
-      <symbol id="i-cursor" viewBox="0 0 24 24"><path d="m5.5 4.2 5.9 14.6 2.2-6.5 6.5-2.2Z"/></symbol>
-      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.4"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 3.5v17M14.5 3.5v17"/></symbol>
-      <symbol id="i-loop" viewBox="0 0 24 24"><path d="M12 4.6a7.4 7.4 0 1 1-6.8 10.2"/><path d="M12 2.8v3.6H8.4"/></symbol>
-      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></symbol>
-      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19.5v-15"/><path d="m6 10.5 6-6 6 6"/></symbol>
-      <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M7.6 10.4v6"/><circle cx="7.6" cy="7.7" r="1.05" fill="currentColor" stroke="none"/><path d="M11.6 10.4v6"/><path d="M11.6 13.5a2.6 2.6 0 0 1 5.2 0v2.9"/></symbol>
-      <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2.6a9.5 9.5 0 0 0-3 18.5c.5.1.6-.2.6-.4v-1.6c-2.6.6-3.2-1.2-3.2-1.2-.4-1.1-1-1.4-1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a8.9 8.9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.6.9.6 1.8v2.6c0 .3.1.5.6.4A9.5 9.5 0 0 0 12 2.6Z"/></symbol>
-      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.4"/><path d="m4.8 7.4 7.2 5.6 7.2-5.6"/></symbol>
-    </defs>
-  </svg>
-
-  <!-- ================= NAVBAR ================= -->
-  <header class="nav" id="navbar">
-    <nav class="container nav__inner" aria-label="Primary">
-      <a href="#home" class="nav__logo">AY<span class="gradient-text">.</span></a>
-
-      <ul class="nav__links" id="navLinks">
-        <li><a class="nav__link is-active" href="#home">Home</a></li>
-        <li><a class="nav__link" href="#about">About</a></li>
-        <li><a class="nav__link" href="#journey">Journey</a></li>
-        <li><a class="nav__link" href="#skills">Skills</a></li>
-        <li><a class="nav__link" href="#projects">Projects</a></li>
-        <li><a class="nav__link" href="#contact">Contact</a></li>
-      </ul>
-
-      <a href="#contact" class="btn btn--ghost nav__cta">Let's Talk</a>
-
-      <button class="nav__toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">
-        <span></span><span></span><span></span>
-      </button>
-    </nav>
-  </header>
-
-  <main id="main">
-
-    <!-- ================= HERO ================= -->
-    <section class="hero" id="home">
-      <div class="container hero__grid">
-
-        <div class="hero__content">
-          <span class="hero__pill" data-reveal><span class="hero__pill-dot"></span>Open to collaborations &amp; new opportunities</span>
-
-          <h1 class="hero__title" data-reveal style="--reveal-delay:.06s">
-            Hi, I'm<br /><span class="gradient-text">Anugrah Yadav</span>
-          </h1>
-
-          <p class="hero__roles" data-reveal style="--reveal-delay:.12s">
-            <span class="hero__roles-label">a</span>
-            <span class="hero__typing" aria-hidden="true"><span id="typing"></span><span class="hero__caret"></span></span>
-            <span class="sr-only">Startup Founder, UI/UX Designer, Software Engineer and Student.</span>
+    <link
+      rel="preload"
+      href="assets/inter.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    >
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="script.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="progress"></div>
+    <svg style="display: none" aria-hidden="true">
+      <defs>
+        <symbol id="i-code" viewBox="0 0 24 24">
+          <path d="m8.5 7-4.5 5 4.5 5" />
+          <path d="m15.5 7 4.5 5-4.5 5" />
+        </symbol>
+        <symbol id="i-spark" viewBox="0 0 24 24">
+          <path
+            d="m12 3.8 1.9 4.6 4.6 1.9-4.6 1.9L12 16.8l-1.9-4.6-4.6-1.9 4.6-1.9Z"
+          />
+          <path d="m18.4 15.4.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z" />
+        </symbol>
+        <symbol id="i-layout" viewBox="0 0 24 24">
+          <rect x="3.5" y="4.5" width="17" height="15" rx="2.2" />
+          <path d="M3.5 9.6h17" />
+          <path d="M9.8 9.6V19.5" />
+        </symbol>
+        <symbol id="i-server" viewBox="0 0 24 24">
+          <rect x="4" y="4" width="16" height="6.6" rx="1.8" />
+          <rect x="4" y="13.4" width="16" height="6.6" rx="1.8" />
+          <path d="M7.2 7.3h.01" />
+          <path d="M7.2 16.7h.01" />
+        </symbol>
+        <symbol id="i-layers" viewBox="0 0 24 24">
+          <path d="m12 3.6 8.2 4.4L12 12.4 3.8 8Z" />
+          <path d="m3.8 12.4 8.2 4.4 8.2-4.4" />
+          <path d="m3.8 16.8 8.2 4.4 8.2-4.4" />
+        </symbol>
+        <symbol id="i-pen" viewBox="0 0 24 24">
+          <path d="m14.7 5.2 4.1 4.1L9.2 18.9l-4.8 1 1-4.8Z" />
+          <path d="m12.7 7.2 4.1 4.1" />
+        </symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24">
+          <path d="M4.5 12h15" />
+          <path d="m13.5 6 6 6-6 6" />
+        </symbol>
+        <symbol id="i-linkedin" viewBox="0 0 24 24">
+          <rect x="3.5" y="3.5" width="17" height="17" rx="3" />
+          <path d="M7.6 10.4v6" />
+          <circle
+            cx="7.6"
+            cy="7.7"
+            r="1.05"
+            fill="currentColor"
+            stroke="none"
+          />
+          <path d="M11.6 10.4v6" />
+          <path d="M11.6 13.5a2.6 2.6 0 0 1 5.2 0v2.9" />
+        </symbol>
+        <symbol id="i-github" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M12 2.6a9.5 9.5 0 0 0-3 18.5c.5.1.6-.2.6-.4v-1.6c-2.6.6-3.2-1.2-3.2-1.2-.4-1.1-1-1.4-1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a8.9 8.9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.6.9.6 1.8v2.6c0 .3.1.5.6.4A9.5 9.5 0 0 0 12 2.6Z"
+          />
+        </symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24">
+          <rect x="3.5" y="5.5" width="17" height="13" rx="2.4" />
+          <path d="m4.8 7.4 7.2 5.6 7.2-5.6" />
+        </symbol>
+      </defs>
+    </svg>
+    <header>
+      <nav aria-label="Primary">
+        <a href="#home" class="logo" aria-label="Anugrah Yadav home"
+          >AY<em>.</em></a
+        >
+        <button
+          type="button"
+          id="menu"
+          aria-expanded="false"
+          aria-controls="links"
+          aria-label="Toggle navigation"
+        >
+          <svg viewBox="0 0 24 24"><path d="M3 8H21M3 16H21" /></svg>
+        </button>
+        <div id="links">
+          <a href="#home">Home</a><a href="#about">About</a
+          ><a href="#journey">Journey</a><a href="#skills">Skills</a
+          ><a href="#projects">Projects</a><a href="#contact">Contact</a>
+        </div>
+        <a href="#contact" class="availability">Available for work</a>
+      </nav>
+    </header>
+    <main id="main">
+      <section id="home">
+        <canvas id="stars" aria-hidden="true"></canvas>
+        <div class="wrap hero">
+          <div class="copy">
+            <div class="role label" aria-hidden="true">
+              <span id="role">Startup Founder</span>
+            </div>
+            <h1>Anugrah<br>Yadav<em>.</em></h1>
+            <p class="statement">Building ideas into intelligent products.</p>
+            <p class="intro">
+              I’m an entrepreneur working at the intersection of product design,
+              software engineering, and AI.
+            </p>
+            <div class="actions">
+              <a href="#projects" class="btn primary"
+                >Explore My Work
+                <svg aria-hidden="true"><use href="#i-arrow" /></svg></a
+              ><a href="#contact" class="btn"
+                >Let’s Connect
+                <svg class="up" aria-hidden="true"><use href="#i-arrow" /></svg
+              ></a>
+            </div>
+          </div>
+          <div id="art" aria-hidden="true">
+            <img src="assets/flux.jpg" fetchpriority="high" alt=""><i></i
+            ><i></i>
+          </div>
+          <div class="rail">
+            <a href="#about" class="scroll label"
+              ><svg aria-hidden="true"><use href="#i-arrow" /></svg>Scroll to
+              explore</a
+            >
+            <div id="social">
+              <a
+                aria-label="GitHub"
+                href="https://github.com/anugrahyadav1594"
+                target="_blank"
+                rel="noopener noreferrer"
+                ><svg><use href="#i-github" /></svg></a
+              ><a
+                aria-label="LinkedIn"
+                href="https://www.linkedin.com/in/anugrah-yadav-aba8372a6/"
+                target="_blank"
+                rel="noopener noreferrer"
+                ><svg><use href="#i-linkedin" /></svg></a
+              ><a aria-label="Email" href="mailto:anugrahyadav1594@gmail.com"
+                ><svg><use href="#i-mail" /></svg
+              ></a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="about" class="wrap split">
+        <div>
+          <span class="label">01 / About me</span>
+          <h2>From a sketch<br>to <em>software.</em></h2>
+        </div>
+        <div>
+          <p class="lead">
+            I started by asking how websites were built. Now I’m more interested
+            in what’s worth building.
           </p>
-
-          <p class="hero__desc" data-reveal style="--reveal-delay:.18s">
-            I'm an entrepreneur building AI-powered products that solve real problems.
-            I design intuitive interfaces, engineer scalable software, and turn ambitious
-            ideas into products people genuinely enjoy using.
+          <p>
+            Design taught me to map out what someone needs before writing code.
+            Engineering gave me the tools to test those ideas, from the first
+            Figma wireframe to a working prototype.
           </p>
-
-          <div class="hero__actions" data-reveal style="--reveal-delay:.24s">
-            <a href="#projects" class="btn btn--primary btn--magnetic">
-              View Projects
-              <svg aria-hidden="true"><use href="#i-arrow"/></svg>
-            </a>
-            <a href="#contact" class="btn btn--ghost">Connect</a>
-          </div>
-
-          <ul class="hero__tools" data-reveal style="--reveal-delay:.3s" aria-label="Tools and focus areas">
-            <li>Python</li><li>Figma</li><li>LLMs</li><li>Product Strategy</li><li>UI/UX</li>
-          </ul>
+          <p>
+            At Quantrelic Analytics, I’m bringing those skills to finance. My
+            question now is how AI can help investors make sense of financial
+            data without losing the context behind the numbers.
+          </p>
+          <a class="stat" href="#projects"
+            ><em>02</em> AI research &amp; investing demos
+            <svg><use href="#i-arrow" /></svg
+          ></a>
         </div>
-
-        <!-- Right: orb with glowing rings + floating geometry -->
-        <div class="hero__visual" id="heroVisual" data-reveal style="--reveal-delay:.15s">
-          <div class="hero__glow" aria-hidden="true"></div>
-          <div class="hero__pulse" aria-hidden="true"></div>
-          <div class="hero__pulse hero__pulse--2" aria-hidden="true"></div>
-          <div class="hero__pulse hero__pulse--3" aria-hidden="true"></div>
-          <div class="hero__ring hero__ring--outer" aria-hidden="true"></div>
-          <div class="hero__ring hero__ring--inner" aria-hidden="true"></div>
-
-          <figure class="hero__orb" data-depth="6">
-            <span class="hero__initials">AY</span>
-          </figure>
-
-          <div class="hero__float hero__float--1" data-depth="16" aria-hidden="true"><span class="hero__float-inner">✦</span></div>
-          <div class="hero__float hero__float--2" data-depth="22" aria-hidden="true"><span class="hero__float-inner">{ }</span></div>
-          <div class="hero__float hero__float--3" data-depth="14" aria-hidden="true"><span class="hero__float-inner">⌘</span></div>
-          <div class="hero__float hero__float--4" data-depth="18" aria-hidden="true"><span class="hero__float-inner">▲</span></div>
+      </section>
+      <section id="journey" class="wrap split">
+        <div>
+          <span class="label">02 / Journey</span>
+          <h2>How I<br><em>got here.</em></h2>
         </div>
-
-      </div>
-
-      <div class="hero__scroll" aria-hidden="true"><span></span></div>
-    </section>
-
-    <!-- ================= ABOUT ================= -->
-    <section class="section" id="about">
-      <div class="container">
-        <div class="section__head" data-reveal>
-          <span class="section__tag">About</span>
-          <h2 class="section__title">Design, engineering &amp;<br /><span class="gradient-text">product thinking</span></h2>
-          <p class="section__sub">A decade of building at the intersection of design, software and AI.</p>
-        </div>
-
-        <div class="about__grid">
-          <div class="glass-card about__card" data-reveal>
-            <p>I am an entrepreneur passionate about designing products that solve meaningful problems through technology.</p>
-            <p>Over the past decade I have explored the intersection of design, software engineering and artificial intelligence.</p>
-            <p>My work combines product thinking, user experience and engineering to build scalable digital products that people genuinely enjoy using.</p>
-          </div>
-
-          <div class="glass-card role-card" data-reveal style="--reveal-delay:.1s">
-            <span class="role-card__label">Current Role</span>
-            <span class="role-card__monogram" aria-hidden="true">QA</span>
-            <h3 class="role-card__title">Founder &amp; Product Builder</h3>
-            <p class="role-card__org">Quantrelic Analytics</p>
-            <p class="role-card__desc">An AI-powered financial intelligence platform helping investors make smarter decisions.</p>
-            <span class="role-card__status"><span class="hero__pill-dot"></span>Building</span>
-          </div>
-        </div>
-
-        <div class="about__stats">
-          <div class="glass-card stat" data-reveal>
-            <span class="stat__value">10+</span>
-            <span class="stat__label">Years of Design Experience</span>
-          </div>
-          <div class="glass-card stat" data-reveal style="--reveal-delay:.08s">
-            <span class="stat__value">Startup</span>
-            <span class="stat__label">Founder — Currently Building</span>
-          </div>
-          <div class="glass-card stat" data-reveal style="--reveal-delay:.16s">
-            <span class="stat__value">2</span>
-            <span class="stat__label">Working Product Prototypes</span>
-          </div>
-          <div class="glass-card stat" data-reveal style="--reveal-delay:.24s">
-            <span class="stat__value">5+</span>
-            <span class="stat__label">Core Technologies</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= JOURNEY ================= -->
-    <section class="section" id="journey">
-      <div class="container">
-        <div class="section__head section__head--center" data-reveal>
-          <span class="section__tag">Journey</span>
-          <h2 class="section__title">The road so <span class="gradient-text">far</span></h2>
-          <p class="section__sub">Every milestone, one step at a time — from first lines of code to founding a startup.</p>
-        </div>
-
         <div class="timeline">
-
-          <article class="milestone" data-reveal="left">
-            <span class="milestone__num">01</span>
-            <span class="milestone__period">The beginning</span>
-            <h3 class="milestone__title">Started with HTML &amp; CSS</h3>
-            <p class="milestone__desc">Discovered web development at a young age and built static websites while learning the fundamentals of design, layouts and responsive interfaces.</p>
+          <article>
+            <h3>Building for the web</h3>
+            <p>
+              My first static pages were experiments in HTML and CSS. Getting
+              the same layout to work on different screens was my introduction
+              to responsive design.
+            </p>
           </article>
-
-          <article class="milestone" data-reveal="right">
-            <span class="milestone__num">02</span>
-            <span class="milestone__period">Design</span>
-            <h3 class="milestone__title">UI/UX Design</h3>
-            <p class="milestone__desc">Expanded into interface design using Figma and modern design systems.</p>
-            <ul class="milestone__chips">
-              <li class="chip">Design Systems</li><li class="chip">Wireframing</li><li class="chip">Prototyping</li>
-              <li class="chip">User Research</li><li class="chip">Interaction Design</li><li class="chip">Visual Hierarchy</li>
-              <li class="chip">Micro Interactions</li><li class="chip">Accessibility</li>
-            </ul>
+          <article>
+            <h3>UI &amp; UX design</h3>
+            <p>
+              I moved into Figma to explore visual hierarchy, design systems and
+              the small interactions that make interfaces easier to use.
+            </p>
           </article>
-
-          <article class="milestone" data-reveal="left">
-            <span class="milestone__num">03</span>
-            <span class="milestone__period">Engineering</span>
-            <h3 class="milestone__title">Programming</h3>
-            <p class="milestone__desc">Moved beyond frontend into software engineering.</p>
-            <ul class="milestone__chips">
-              <li class="chip">Python</li><li class="chip">C</li><li class="chip">Java</li>
-              <li class="chip">Object Oriented Programming</li><li class="chip">Data Structures</li><li class="chip">Algorithms</li>
-              <li class="chip">Backend Architecture</li><li class="chip">API Design</li><li class="chip">Database Fundamentals</li>
-            </ul>
+          <article>
+            <h3>Software engineering</h3>
+            <p>
+              Learning Python, C and Java took me behind the interface, into
+              data structures, algorithms, APIs and database design.
+            </p>
           </article>
-
-          <article class="milestone" data-reveal="right">
-            <span class="milestone__num">04</span>
-            <span class="milestone__period">Frontier</span>
-            <h3 class="milestone__title">Artificial Intelligence</h3>
-            <p class="milestone__desc">Built expertise in the tools shaping the next decade.</p>
-            <ul class="milestone__chips">
-              <li class="chip">Machine Learning</li><li class="chip">Deep Learning</li><li class="chip">Prompt Engineering</li>
-              <li class="chip">AI Product Design</li><li class="chip">LLMs</li><li class="chip">RAG Systems</li>
-              <li class="chip">Vector Databases</li><li class="chip">AI Automation</li><li class="chip">AI Agents</li><li class="chip">Multimodal AI</li>
-            </ul>
+          <article>
+            <h3>AI &amp; machine learning</h3>
+            <p>
+              I explored deep learning and language models, then started
+              connecting agents to financial information through
+              retrieval-augmented generation.
+            </p>
           </article>
-
-          <article class="milestone milestone--now" data-reveal="left">
-            <span class="milestone__num">05</span>
-            <span class="milestone__period">Present day</span>
-            <h3 class="milestone__title">Startup</h3>
-            <p class="milestone__desc">Currently building <strong>Quantrelic Analytics</strong> — an AI-powered financial intelligence platform focused on helping investors make smarter decisions through structured insights and intelligent workflows.</p>
-            <ul class="milestone__chips">
-              <li class="chip">AI Agents</li><li class="chip">LLMs</li><li class="chip">RAG</li>
-              <li class="chip">FinTech</li><li class="chip">Product Strategy</li>
-            </ul>
+          <article>
+            <h3>Entrepreneurship</h3>
+            <p>
+              I co-founded Quantrelic Analytics to turn those experiments into
+              tools for equity research and investing.
+            </p>
           </article>
-
+          <article>
+            <h3>Product &amp; technical leadership</h3>
+            <p>
+              Today I’m building Insyte and taking on technical leadership at
+              Axios EDIC TCET.
+            </p>
+          </article>
         </div>
-
-        <p class="timeline__end" data-reveal>The journey has <span class="gradient-text">just begun.</span></p>
+      </section>
+      <section id="experience" class="wrap">
+        <span class="label">03 / Experience &amp; leadership</span>
+        <h2>Roles <em>&amp; initiatives.</em></h2>
+        <div class="row">
+          <span>Entrepreneurship</span>
+          <h3>Quantrelic Analytics</h3>
+          <p>Co-founder &amp; CTO</p>
+        </div>
+        <div class="row">
+          <span>College leadership</span>
+          <h3>Axios EDIC TCET</h3>
+          <p>Deputy Technical Officer</p>
+        </div>
+        <div class="row">
+          <span>Event initiative</span>
+          <h3>Mumbai Trading Tournament</h3>
+          <p>Trading simulation</p>
+        </div>
+      </section>
+      <section id="skills" class="wrap">
+        <span class="label">04 / Skills</span>
+        <h2>My <em>toolkit.</em></h2>
+        <div class="tools">
+          <article tabindex="0">
+            <svg aria-hidden="true"><use href="#i-code" /></svg>
+            <h3>Programming languages</h3>
+            <p>Python · C · Java</p>
+            <p>
+              I use data structures, algorithms and object-oriented programming
+              to translate problems into code.
+            </p>
+          </article>
+          <article tabindex="0">
+            <svg aria-hidden="true"><use href="#i-layout" /></svg>
+            <h3>Frontend development</h3>
+            <p>HTML5 · CSS3 · JavaScript</p>
+            <p>
+              I build responsive layouts with attention to keyboard access,
+              animation and performance.
+            </p>
+          </article>
+          <article tabindex="0">
+            <svg aria-hidden="true"><use href="#i-server" /></svg>
+            <h3>Backend engineering</h3>
+            <p>API design · Software architecture</p>
+            <p>
+              I plan how services exchange data and where the product’s logic
+              belongs.
+            </p>
+          </article>
+          <article tabindex="0">
+            <svg aria-hidden="true"><use href="#i-spark" /></svg>
+            <h3>AI &amp; machine learning</h3>
+            <p>LLMs · RAG · AI agents · Prompt engineering</p>
+            <p>
+              I connect language models to retrieved context and explore
+              automation with agents.
+            </p>
+          </article>
+          <article tabindex="0">
+            <svg aria-hidden="true"><use href="#i-layers" /></svg>
+            <h3>Databases &amp; infrastructure</h3>
+            <p>Database fundamentals · Vector databases</p>
+            <p>
+              I work with structured records and vector search to retrieve
+              relevant information.
+            </p>
+          </article>
+          <article tabindex="0">
+            <svg aria-hidden="true"><use href="#i-pen" /></svg>
+            <h3>Product design &amp; strategy</h3>
+            <p>Figma · User research · Prototyping</p>
+            <p>
+              I map user needs, wireframe flows and test interactions before
+              committing to a build.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section id="projects">
+        <div class="wrap">
+          <span class="label">05 / Projects</span>
+          <h2>Action <em>Spiral.</em></h2>
+          <p>Select a project to explore it.</p>
+        </div>
+        <div id="stage"><canvas aria-hidden="true"></canvas></div>
+        <div class="controls">
+          <div id="pages" hidden>
+            <button type="button" aria-label="Previous projects">←</button
+            ><span aria-live="polite"></span
+            ><button type="button" aria-label="Next projects">→</button>
+          </div>
+          <button type="button" id="pause" class="btn">Pause motion</button>
+        </div>
+      </section>
+      <section id="contact">
+        <div class="wrap">
+          <span class="label">06 / Contact</span>
+          <h2>Let’s build<br><em>something together.</em></h2>
+          <p>Have a product in mind or want to collaborate?</p>
+          <a class="btn primary" href="mailto:anugrahyadav1594@gmail.com"
+            >anugrahyadav1594@gmail.com
+            <svg class="up"><use href="#i-arrow" /></svg
+          ></a>
+          <div class="networks">
+            <a
+              href="https://www.linkedin.com/in/anugrah-yadav-aba8372a6/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >LinkedIn ↗</a
+            ><a
+              href="https://github.com/anugrahyadav1594"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub ↗</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>© <span id="year">2026</span> Anugrah Yadav</span
+      ><a href="#home">Back to top ↑</a>
+    </footer>
+    <dialog aria-labelledby="project-title">
+      <div>
+        <button type="button" aria-label="Close project">×</button>
+        <article></article>
       </div>
-    </section>
-
-    <!-- ================= SKILLS ================= -->
-    <section class="section" id="skills">
-      <div class="container">
-        <div class="section__head section__head--center" data-reveal>
-          <span class="section__tag">Skills</span>
-          <h2 class="section__title">Tools of the <span class="gradient-text">trade</span></h2>
-          <p class="section__sub">A blend of design taste, engineering depth and AI fluency.</p>
-        </div>
-
-        <div class="skills__grid">
-
-          <!-- Programming Languages -->
-          <div class="glass-card skill" data-reveal>
-            <div class="skill__head">
-              <span class="skill__icon"><svg aria-hidden="true"><use href="#i-code"/></svg></span>
-              <div>
-                <h3 class="skill__title">Programming Languages</h3>
-                <p class="skill__desc">The foundations — writing clean, efficient code across multiple languages.</p>
-              </div>
-            </div>
-            <div class="skill__chips">
-              <div class="skill-chip" data-reveal><span class="skill-chip__name">Python</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:100%">★★★★★</b></span><span class="lvl lvl--expert">Expert</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.04s"><span class="skill-chip__name">Java</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:80%">★★★★★</b></span><span class="lvl lvl--adv">Advanced</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.08s"><span class="skill-chip__name">C</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:75%">★★★★★</b></span><span class="lvl lvl--adv">Advanced</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.12s"><span class="skill-chip__name">HTML5</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:100%">★★★★★</b></span><span class="lvl lvl--expert">Expert</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.16s"><span class="skill-chip__name">CSS3</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:100%">★★★★★</b></span><span class="lvl lvl--expert">Expert</span></div>
-            </div>
-          </div>
-
-          <!-- Design -->
-          <div class="glass-card skill" data-reveal style="--reveal-delay:.06s">
-            <div class="skill__head">
-              <span class="skill__icon"><svg aria-hidden="true"><use href="#i-pen"/></svg></span>
-              <div>
-                <h3 class="skill__title">Design</h3>
-                <p class="skill__desc">Crafting interfaces people understand and enjoy, from wireframe to polished UI.</p>
-              </div>
-            </div>
-            <div class="skill__chips">
-              <div class="skill-chip" data-reveal><span class="skill-chip__name">Figma</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:100%">★★★★★</b></span><span class="lvl lvl--expert">Expert</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.04s"><span class="skill-chip__name">UI Design</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:100%">★★★★★</b></span><span class="lvl lvl--expert">Expert</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.08s"><span class="skill-chip__name">UX Design</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:85%">★★★★★</b></span><span class="lvl lvl--adv">Advanced</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.12s"><span class="skill-chip__name">Wireframing</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:100%">★★★★★</b></span><span class="lvl lvl--expert">Expert</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.16s"><span class="skill-chip__name">Prototyping</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:95%">★★★★★</b></span><span class="lvl lvl--expert">Expert</span></div>
-            </div>
-          </div>
-
-          <!-- Frontend -->
-          <div class="glass-card skill" data-reveal style="--reveal-delay:.12s">
-            <div class="skill__head">
-              <span class="skill__icon"><svg aria-hidden="true"><use href="#i-layout"/></svg></span>
-              <div>
-                <h3 class="skill__title">Frontend</h3>
-                <p class="skill__desc">Building fast, responsive and accessible experiences with modern web standards.</p>
-              </div>
-            </div>
-            <div class="skill__chips">
-              <div class="skill-chip" data-reveal><span class="skill-chip__name">Responsive Design</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:100%">★★★★★</b></span><span class="lvl lvl--expert">Expert</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.04s"><span class="skill-chip__name">Animations</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:90%">★★★★★</b></span><span class="lvl lvl--adv">Advanced</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.08s"><span class="skill-chip__name">Accessibility</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:85%">★★★★★</b></span><span class="lvl lvl--adv">Advanced</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.12s"><span class="skill-chip__name">Performance</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:85%">★★★★★</b></span><span class="lvl lvl--adv">Advanced</span></div>
-            </div>
-          </div>
-
-          <!-- Backend -->
-          <div class="glass-card skill" data-reveal style="--reveal-delay:.18s">
-            <div class="skill__head">
-              <span class="skill__icon"><svg aria-hidden="true"><use href="#i-server"/></svg></span>
-              <div>
-                <h3 class="skill__title">Backend</h3>
-                <p class="skill__desc">Designing robust systems, APIs and data layers that scale with the product.</p>
-              </div>
-            </div>
-            <div class="skill__chips">
-              <div class="skill-chip" data-reveal><span class="skill-chip__name">API Development</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:85%">★★★★★</b></span><span class="lvl lvl--adv">Advanced</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.04s"><span class="skill-chip__name">Software Architecture</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:85%">★★★★★</b></span><span class="lvl lvl--adv">Advanced</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.08s"><span class="skill-chip__name">Databases</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:65%">★★★★★</b></span><span class="lvl lvl--mid">Intermediate</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.12s"><span class="skill-chip__name">Problem Solving</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:100%">★★★★★</b></span><span class="lvl lvl--expert">Expert</span></div>
-            </div>
-          </div>
-
-          <!-- Artificial Intelligence -->
-          <div class="glass-card skill skill--wide" data-reveal>
-            <div class="skill__head">
-              <span class="skill__icon"><svg aria-hidden="true"><use href="#i-spark"/></svg></span>
-              <div>
-                <h3 class="skill__title">Artificial Intelligence</h3>
-                <p class="skill__desc">Shipping AI products — from LLMs and RAG systems to agents and automation.</p>
-              </div>
-            </div>
-            <div class="skill__chips">
-              <div class="skill-chip" data-reveal><span class="skill-chip__name">Machine Learning</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:80%">★★★★★</b></span><span class="lvl lvl--adv">Advanced</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.04s"><span class="skill-chip__name">LLMs</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:85%">★★★★★</b></span><span class="lvl lvl--adv">Advanced</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.08s"><span class="skill-chip__name">Prompt Engineering</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:100%">★★★★★</b></span><span class="lvl lvl--expert">Expert</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.12s"><span class="skill-chip__name">AI Agents</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:85%">★★★★★</b></span><span class="lvl lvl--adv">Advanced</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.16s"><span class="skill-chip__name">RAG</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:80%">★★★★★</b></span><span class="lvl lvl--adv">Advanced</span></div>
-              <div class="skill-chip" data-reveal style="--reveal-delay:.2s"><span class="skill-chip__name">Vector Databases</span><span class="stars" aria-hidden="true"><i>★★★★★</i><b style="--pct:75%">★★★★★</b></span><span class="lvl lvl--adv">Advanced</span></div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= PROJECTS ================= -->
-    <section class="section" id="projects">
-      <div class="container">
-        <div class="section__head section__head--center" data-reveal>
-          <span class="section__tag">Projects</span>
-          <h2 class="section__title">Selected <span class="gradient-text">work</span></h2>
-          <p class="section__sub">Live prototypes — designed, engineered and shipped.</p>
-        </div>
-
-        <div class="projects__grid">
-
-          <article class="project" data-reveal>
-            <div class="project__media">
-              <span class="project__status"><span class="hero__pill-dot"></span>Live</span>
-              <div class="mock" aria-hidden="true">
-                <div class="mock__bar"><span class="mock__dot"></span><span class="mock__dot"></span><span class="mock__dot"></span></div>
-                <div class="mock__body">
-                  <div class="mock__chart">
-                    <i style="--h:42%"></i><i style="--h:64%"></i><i style="--h:50%"></i><i style="--h:78%"></i><i style="--h:60%"></i><i style="--h:88%"></i><i style="--h:70%"></i>
-                  </div>
-                  <div class="mock__lines"><i></i><i></i><i></i></div>
-                </div>
-              </div>
-            </div>
-            <div class="project__body">
-              <h3 class="project__title">Equity Research Intelligence</h3>
-              <p class="project__desc">An AI-powered research platform that structures financial data into clear, decision-ready insights.</p>
-              <ul class="project__tags">
-                <li class="chip">Python</li><li class="chip">LLMs</li><li class="chip">Financial Data</li><li class="chip">Streamlit</li>
-              </ul>
-              <div class="project__actions">
-                <a href="https://ai-equity-research-demo.onrender.com/" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">
-                  Visit Project <svg aria-hidden="true"><use href="#i-arrow"/></svg>
-                </a>
-              </div>
-            </div>
-          </article>
-
-          <article class="project" data-reveal style="--reveal-delay:.12s">
-            <div class="project__media">
-              <span class="project__status"><span class="hero__pill-dot"></span>Live</span>
-              <div class="mock mock--alt" aria-hidden="true">
-                <div class="mock__bar"><span class="mock__dot"></span><span class="mock__dot"></span><span class="mock__dot"></span></div>
-                <div class="mock__body">
-                  <div class="mock__chart">
-                    <i style="--h:56%"></i><i style="--h:38%"></i><i style="--h:72%"></i><i style="--h:46%"></i><i style="--h:84%"></i><i style="--h:62%"></i>
-                  </div>
-                  <div class="mock__lines"><i></i><i></i><i></i></div>
-                </div>
-              </div>
-            </div>
-            <div class="project__body">
-              <h3 class="project__title">Quantrelic AI Copilot</h3>
-              <p class="project__desc">A conversational investing copilot that turns complex market questions into confident decisions.</p>
-              <ul class="project__tags">
-                <li class="chip">Python</li><li class="chip">AI Agents</li><li class="chip">RAG</li><li class="chip">Streamlit</li>
-              </ul>
-              <div class="project__actions">
-                <a href="https://quantrelic-prototype-2-edyoaj2akimihhxp6trfup.streamlit.app/" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">
-                  Visit Project <svg aria-hidden="true"><use href="#i-arrow"/></svg>
-                </a>
-              </div>
-            </div>
-          </article>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= SOCIAL ================= -->
-    <section class="section" id="social">
-      <div class="container">
-        <div class="section__head section__head--center" data-reveal>
-          <span class="section__tag">Social</span>
-          <h2 class="section__title">Find me <span class="gradient-text">online</span></h2>
-          <p class="section__sub">Let's stay in touch beyond this page.</p>
-        </div>
-
-        <div class="social__grid">
-          <a class="glass-card social-card social-card--linkedin" href="https://www.linkedin.com/in/anugrah-yadav-aba8372a6/" target="_blank" rel="noopener noreferrer" data-reveal>
-            <span class="social-card__icon"><svg aria-hidden="true"><use href="#i-linkedin"/></svg></span>
-            <h3>LinkedIn</h3>
-            <p>Let's connect — I'm always open to talking product design, startups and bold ideas.</p>
-            <span class="social-card__cta">Connect <svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
-          </a>
-
-          <a class="glass-card social-card social-card--github" href="https://github.com/anugrahyadav1594" target="_blank" rel="noopener noreferrer" data-reveal style="--reveal-delay:.1s">
-            <span class="social-card__icon"><svg aria-hidden="true"><use href="#i-github"/></svg></span>
-            <h3>GitHub</h3>
-            <p>Browse the code behind my prototypes, experiments and open-source explorations.</p>
-            <span class="social-card__cta">Explore <svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
-          </a>
-
-          <a class="glass-card social-card social-card--mail" href="mailto:anugrahyadav1594@gmail.com" data-reveal style="--reveal-delay:.2s">
-            <span class="social-card__icon"><svg aria-hidden="true"><use href="#i-mail"/></svg></span>
-            <h3>Email</h3>
-            <p>Have a project in mind or just want to say hi? I usually reply within 24 hours.</p>
-            <span class="social-card__cta">Email Me <svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= CONTACT ================= -->
-    <section class="section" id="contact">
-      <div class="container">
-        <div class="glass-card contact__card" data-reveal>
-          <div class="contact__content">
-            <h2 class="contact__title">Interested in <span class="gradient-text">collaborating?</span></h2>
-            <p class="contact__sub">Let's build something <span class="gradient-text">amazing</span> together.</p>
-            <a href="mailto:anugrahyadav1594@gmail.com" class="btn btn--gradient btn--lg btn--magnetic">
-              Get in Touch <svg aria-hidden="true"><use href="#i-arrow"/></svg>
-            </a>
-            <p class="contact__note">Usually replies within 24 hours</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ================= FOOTER ================= -->
-  <footer class="footer">
-    <div class="container footer__inner">
-      <p>© <span id="year">2026</span> Anugrah Yadav. All rights reserved.</p>
-      <p>Designed &amp; built with HTML, CSS &amp; JavaScript.</p>
-      <a href="#home" class="footer__top">Back to top <svg aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
-    </div>
-  </footer>
-
-  <script src="script.js"></script>
-</body>
+    </dialog>
+  </body>
 </html>
