@@ -13,9 +13,9 @@ varying float energy, edge, thickness;
 
 vec3 spectrum(float u){
  float tint=.5+.46*sin(u*tau-.46+.10*strand.x+.31*sin(clock*.095))+.045*cos(strand.z);
- vec3 c=mix(vec3(.025,.78,1.),vec3(.055,.22,1.),smoothstep(.03,.46,tint));
- c=mix(c,vec3(.48,.17,1.),smoothstep(.42,.77,tint));
- return mix(c,vec3(1.,.21,.83),smoothstep(.79,1.20,tint));
+ vec3 c=mix(vec3(.015,.84,1.),vec3(.04,.23,1.),smoothstep(.03,.46,tint));
+ c=mix(c,vec3(.51,.18,1.),smoothstep(.42,.77,tint));
+ return mix(c,vec3(1.,.24,.79),smoothstep(.76,1.15,tint));
 }
 void main(){
  float hero=weight(0.);
@@ -27,15 +27,23 @@ void main(){
  #endif
  vec4 clip=projectThread(u,strand);
  float depth=clamp((1.54*viewport.y-clip.w)/min(viewport.x,viewport.y),-.36,.36);
- float wave=.5+.5*cos(tau*3.*u-clock*.69+strand.z*.38);
+ float phase=u-.5*hero;
+ float wave=.5+.5*cos(tau*3.*phase-clock*.69+strand.z*.38);
  float light=.68+.32*wave+depth;
- color=spectrum(u);
+ color=spectrum(phase);
  energy=(.25+.75*hero+.65*selected-.11*weight(5.))*light;
- energy*=1.-.68*pow(abs(sin(chapter*3.14159)),2.);
+ // The opening separates bundles rather than piling them up. Preserve
+ // the spectrum there; attenuate dense crossings in later chapters only.
+ energy*=1.-.68*smoothstep(1.,1.5,chapter)*pow(abs(sin(chapter*3.14159)),2.);
  if(viewport.x<=700.)energy*=mix(.52,1.,hero);
  #ifndef EDGES
  energy*=smoothstep(0.,1.,detail-level);
  #endif
+ // Taper the two ends as the closed loops unfold into open paths.
+ float release=smoothstep(0.,.18,chapter);
+ float openPath=smoothstep(0.,.045,chapter)*(1.-smoothstep(2.72,3.,chapter));
+ float tip=mix(.055,.025+.098*release,hero);
+ energy*=mix(1.,smoothstep(0.,tip,min(u,1.-u)),openPath);
  gl_Position=clip;
  #ifdef EDGES
  energy*=.6*(weight(3.)+weight(4.));
@@ -52,11 +60,8 @@ void main(){
  edge=position.y*halfSpan;
  thickness=.34+.41*power+.15*depth;
  gl_Position.xy+=normal*edge*2.*clip.w/viewport;
- float taper=smoothstep(.0,.15,.5+.5*cos(tau*u+strand.z));
+ float taper=smoothstep(.0,.15,.5+.5*cos(tau*phase+strand.z));
  energy*=power*mix(taper,1.,power);
- // Taper the two ends as the closed loops unfold into open paths.
- float openPath=smoothstep(0.,.28,chapter)*(1.-smoothstep(2.72,3.,chapter));
- energy*=mix(1.,smoothstep(0.,.055,min(u,1.-u)),openPath);
  color+=.34*power*pow(wave,4.);
  #endif
 }`;

@@ -61,7 +61,9 @@ export function gallery(signal, reduced) {
     dialog.querySelector(".switch").style.display = "none";
   }
   const announce = document.querySelector("#announce");
-  let hover = false,
+  let pointerOrigin = false,
+    restored = null,
+    hover = false,
     touch = null,
     selected = 0,
     keyboard = false,
@@ -73,7 +75,13 @@ export function gallery(signal, reduced) {
     card.style.setProperty("--tone", p.accentColor);
     card.setAttribute("aria-haspopup", "dialog");
     showcase(card, p, i);
-    card.onclick = () => open(i);
+    card.onclick = (event) => {
+      pointerOrigin = event.detail > 0;
+      open(i);
+    };
+    card.onblur = () => {
+      restored = null;
+    };
     card.onpointerenter = (e) => {
       if (e.pointerType === "mouse") hover = true;
     };
@@ -114,18 +122,25 @@ export function gallery(signal, reduced) {
     announce.textContent = `${index + 1} of ${items.length}: ${items[index].name}`;
   }
   function open(i) {
+    if (dialog.classList.contains("closing")) return;
     selected = (i + items.length) % items.length;
     keyboard = false;
     manual = false;
-    show(items[selected], () => {
-      if (dialog.open || selected !== disc.index) return;
+    // Keep the exact angular position for a round trip, even on side cards.
+    // Only a deliberate change inside the presentation moves the disc.
+    if (dialog.open) disc.go(selected, true);
+    const card = cards[selected];
+    show(items[selected], card, () => {
+      if (dialog.open || manual) return;
       disc.hold();
-      cards[selected].focus({ preventScroll: true });
+      card.focus({ preventScroll: true });
+      // Escape can give a pointer-opened card :focus-visible on return.
+      // Keep its focus, but don't mistake restoration for a keyboard hold.
+      restored = pointerOrigin ? card : null;
       hover =
         cards[selected].matches(":hover") &&
         matchMedia("(hover:hover)").matches;
     });
-    disc.go(selected, true);
   }
   document.querySelector("#prev").onclick = () => navigate(disc.index - 1);
   document.querySelector("#next").onclick = () => navigate(disc.index + 1);
@@ -160,7 +175,8 @@ export function gallery(signal, reduced) {
       disc.tick(
         hover ||
           touch ||
-          (focused.classList.contains("project") &&
+          (focused !== restored &&
+            focused.classList.contains("project") &&
             focused.matches(":focus-visible")),
         reduced.matches,
       );

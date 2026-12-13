@@ -78,10 +78,31 @@ vec3 pose(int section,float a,float lane,vec3 off){
 }
 vec4 projectThread(float u, vec4 strand){
   float a=u*tau;
-  vec3 offset=crossSection(a,strand);
   int index=int(chapter);
-  vec3 p=pose(index,a,strand.x,offset);
-  if(fract(chapter)>0.) p=mix(p,pose(index+1,a,strand.x,offset),fract(chapter));
+  vec3 p;
+  if(index==0){
+    // Put the seam on the rear crossing, not the front bridge. The left
+    // and right arcs now correspond to the left and right open half-paths.
+    float t=chapter;
+    float q=(u-.5)*tau;
+    // Unwind both returns before fanning out into the six lanes. Rotate
+    // the shared cross-section continuously rather than blending opposed
+    // offsets (which would pinch the strands together midway).
+    float arc=q*(1.-.68*t);
+    float fan=smoothstep(.08,.91,t);
+    vec3 offset=crossSection(mix(q,a,t),strand);
+    p=pose(0,arc,strand.x,offset);
+    if(t>0.){
+      vec3 stream=pose(1,a,mix(2.5,strand.x,fan),offset);
+      p=mix(p,stream,t);
+      // The tips turn outwards before the span reaches its full width.
+      p.x-=stream.x*t*(1.-t)*.44;
+    }
+  }else{
+    vec3 offset=crossSection(a,strand);
+    p=pose(index,a,strand.x,offset);
+    if(fract(chapter)>0.) p=mix(p,pose(index+1,a,strand.x,offset),fract(chapter));
+  }
   vec4 clip=projectionMatrix*modelViewMatrix*vec4(p,1.);
   // Local pressure, not a global attraction: nearby strands gently part.
   vec2 delta=clip.xy/clip.w*.5-pointer;
