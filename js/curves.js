@@ -4,6 +4,12 @@ export const curves = `
 uniform vec2 viewport, heroFrame, pointer;
 uniform float chapter, clock, pixelRatio, influence;
 uniform float highlights[6];
+uniform vec4 journey; // rail x, start y, path length, usable width
+uniform vec2 core; // center y, orbital radius
+uniform float marks[6];
+
+// Settle into the measured pocket before the content reaches center stage.
+uniform vec2 dock;
 const float tau=6.28318530718;
 
 // Quintic value noise: continuous velocity and acceleration at cell boundaries.
@@ -57,17 +63,32 @@ vec3 pose(int section,float a,float lane,vec3 off){
     return vec3((a/tau*1.4-.7)*viewport.x,(-.17+.068*k+.14*rise+.55*x+.04*drift)*shortSide,(.12*cos(a)+z)*shortSide);
   }
   if(section==2){
-    float bend=.054*sin(a*2.+.23*k+clock*.116)+.023*drift;
-    return vec3((phone?-.42:-.16)*viewport.x+(bend+.013*k+.29*x)*shortSide,(.64-a/tau*1.28)*viewport.y,(.08*cos(a+k)+z)*shortSide);
+    float u=a/tau;
+    float gate=0.;
+    for(int i=0;i<6;i++){
+      float d=(u-marks[i])*journey.z;
+      gate+=exp(-d*d/(phone?2300.:2200.));
+    }
+    // Narrow near each marker, then release into a soft, asymmetric bow.
+    float bend=.41+.12*sin(2.2*a+.12*clock)+.035*drift;
+    float spread=.068*k+.48*x+.035*sin(3.*a+lane+.1*clock);
+    float inset=mix(max(.04,bend+spread),.16+.06*cos(2.*a)+.021*k+.22*x,gate);
+    return vec3(journey.x-(phone?13.:21.)-journey.w*inset,journey.y-u*journey.z,
+                journey.w*(.21*cos(2.*a+.65*k)+z));
   }
   if(section==3){
     float r=.29+.21*x;
     return vec3((r*cos(a)+.22)*viewport.x,(.118*k+.115*sin(a)+.065*cos(a)+.12*z)*viewport.y,(r*sin(a)+z)*shortSide);
   }
   if(section==4){
-    float angle=lane*tau/12.+clock*.024+.17*drift;
-    float r=(.30+.18*x)*sin(a);
-    return vec3(r*cos(angle),.36*cos(a)+.08*z,r*sin(angle))*shortSide;
+    // Three inclined outer orbits, two inner ones and a tight polar loop.
+    float theta=a+lane*.72+clock*(.046+.008*lane);
+    float tilt=.32+lane*1.047+.16*sin(clock*(.081+.009*lane)+lane);
+    float ratio=.36+.105*cos(lane*2.+clock*.102);
+    float r=(lane<3.?.93:lane<5.?.57:.19)+.48*x+.025*drift;
+    vec2 ellipse=r*vec2(cos(theta),ratio*sin(theta));
+    vec2 orbit=mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt))*ellipse;
+    return vec3(orbit*core.y+vec2(0.,core.x),core.y*(r*sin(theta)*.76+z));
   }
   if(section==5){
     // Keep a clear central window for the HTML faces of the rotating disc.
@@ -101,9 +122,20 @@ vec4 projectThread(float u, vec4 strand){
   }else{
     vec3 offset=crossSection(a,strand);
     p=pose(index,a,strand.x,offset);
-    if(fract(chapter)>0.) p=mix(p,pose(index+1,a,strand.x,offset),fract(chapter));
+    if(fract(chapter)>0.){
+      float t=fract(chapter);
+      if(index==1)t=dock.x;
+      if(index==2)t=1.-dock.x;
+      if(index==3)t=dock.y;
+      if(index==4)t=1.-dock.y;
+      p=mix(p,pose(index+1,a,strand.x,offset),t);
+    }
   }
   vec4 clip=projectionMatrix*modelViewMatrix*vec4(p,1.);
+  // Anchor projected positions to the DOM. Retain depth shading and a small
+  // amount of parallax but keep the camera roll out of the text gutters.
+  float locked=dock.x+dock.y;
+  clip.xy=mix(clip.xy,2.*p.xy*clip.w/viewport,locked*(.975-.15*dock.y));
   // Local pressure, not a global attraction: nearby strands gently part.
   vec2 delta=clip.xy/clip.w*.5-pointer;
   float radius=min(viewport.x,viewport.y)*.19;

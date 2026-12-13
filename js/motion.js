@@ -5,6 +5,43 @@ const { gsap, ScrollTrigger } = window;
 gsap.registerPlugin(ScrollTrigger);
 const sections = [...document.querySelectorAll("main section")];
 const milestones = [...document.querySelectorAll(".timeline article")];
+const timeline = document.querySelector(".timeline");
+const tools = document.querySelector(".tools");
+const layout = { marks: new Float32Array(milestones.length) };
+// Sample the document, not the animated article transforms. Convert to
+// viewport space in render using only the scroll offset between refreshes.
+function measureCompositions() {
+  const rail = timeline.getBoundingClientRect().left;
+  const heading = document.querySelector("#journey em").getBoundingClientRect();
+  const phone = innerWidth <= 700;
+  // Center of the timeline marker (12px inset and 11px diameter).
+  const marker = 17.5;
+  const start = milestones[0].offsetTop + marker;
+  const end = milestones.at(-1).offsetTop + marker;
+  const lead = phone ? 48 : 104;
+  layout.top = start - lead;
+  layout.length = end - start + lead * 2;
+  layout.rail = rail - innerWidth / 2;
+  layout.span = phone
+    ? Math.max(12, rail - 16)
+    : Math.min(200, rail - heading.right - 36);
+  milestones.forEach(
+    (node, i) =>
+      (layout.marks[i] =
+        (node.offsetTop + marker - layout.top) / layout.length),
+  );
+  const grid = tools.getBoundingClientRect();
+  const gap =
+    tools.children[1].offsetLeft -
+    tools.children[0].offsetLeft -
+    tools.children[0].offsetWidth;
+  const title = document.querySelector("#skills h2").getBoundingClientRect();
+  layout.core =
+    tools.offsetTop + (phone ? (title.bottom - grid.top) / 2 : grid.height / 2);
+  layout.radius = phone
+    ? (grid.top - title.bottom) * 0.37
+    : Math.min(gap * 0.425, grid.height * 0.41, innerHeight * 0.23);
+}
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const smooth = gsap.parseEase("sine.inOut");
 export const state = { chapter: 0, highlight: -1 };
@@ -16,6 +53,7 @@ let heroCenter,
   current = -1,
   step = -1;
 function measure() {
+  measureCompositions();
   const middle = innerHeight * 0.5;
   const art = document.querySelector("#art").getBoundingClientRect();
   heroCenter = scrollY + art.top + art.height / 2;
@@ -144,7 +182,8 @@ export function motion(onSection, signal) {
     last = 0,
     previous = -1;
   // Reuse the same snapshot for the lifetime of the persistent renderer.
-  const frame = {};
+  const frame = { layout };
+  let previousScroll = -1;
   function render(now, delta) {
     if (document.hidden || dialog.open) {
       last = 0;
@@ -164,10 +203,12 @@ export function motion(onSection, signal) {
       stop &&
       !dirty &&
       phase === previous &&
+      ((phase !== 2 && phase !== 4) || scrollY === previousScroll) &&
       (phase >= 1 || heroY === previousY)
     )
       return;
     if (!stop && !dirty && innerWidth < 900 && now - last < 0.03) return;
+    previousScroll = scrollY;
     previousY = heroY;
     const dt = last ? Math.min(0.18, now - last) : 0;
     last = now;
@@ -181,6 +222,7 @@ export function motion(onSection, signal) {
     }
     state.chapter = phase;
     frame.chapter = phase;
+    frame.middle = scrollY + innerHeight / 2;
     frame.clock = time;
     frame.x = stop ? 0 : x;
     frame.y = stop ? 0 : y;
@@ -231,13 +273,18 @@ export function motion(onSection, signal) {
     dirty = true;
   });
   observer.observe(canvas);
-  const resize = new ResizeObserver(() => {
+  const resize = new ResizeObserver((entries) => {
     refresh();
     if (innerWidth <= 900) release();
-    scene?.resize();
+    if (entries.some((entry) => entry.target === canvas)) scene?.resize();
     dirty = true;
   });
   resize.observe(canvas);
+  // Font swaps and responsive text wrapping can shift both sections even
+  // when the timeline and the tool grid retain their own dimensions.
+  resize.observe(document.querySelector("main"));
+  resize.observe(timeline);
+  resize.observe(tools);
   resize.observe(document.querySelector("#art"));
   const fallback = () => {
     document.body.classList.add("no-gl");

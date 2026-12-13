@@ -879,6 +879,9 @@ footer {
   .tools {
     column-gap: 18%;
   }
+  body:not(.no-gl) .tools {
+    column-gap: 24%;
+  }
   .row h3 {
     font-size: 19px;
   }
@@ -1424,8 +1427,18 @@ main > section#projects {
   .tools {
     column-gap: 10%;
   }
+  body:not(.no-gl) .tools {
+    column-gap: 23%;
+  }
 }
 @media (max-width: 700px) {
+  /* Reserve a small in-flow pocket instead of drawing behind stacked text. */
+  body:not(.no-gl) .tools {
+    margin-top: 206px;
+  }
+  body:not(.no-gl) .timeline {
+    margin-left: 25px;
+  }
   #art {
     width: min(94vw, 410px);
     margin-top: 0;

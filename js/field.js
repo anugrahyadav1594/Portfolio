@@ -19,9 +19,11 @@ vec3 spectrum(float u){
 }
 void main(){
  float hero=weight(0.);
+ float path=dock.x,orb=dock.y;
  float selected=weight(4.)*highlights[int(strand.x)];
  #ifdef DUST
  ${tracerMotion}
+ if(junction && position.x<.2)u=mix(u,marks[int(strand.x)],path);
  #else
  float u=position.x;
  #endif
@@ -38,17 +40,26 @@ void main(){
  if(viewport.x<=700.)energy*=mix(.52,1.,hero);
  #ifndef EDGES
  energy*=smoothstep(0.,1.,detail-level);
+ energy*=1.+.46*path+.76*orb;
  #endif
  // Taper the two ends as the closed loops unfold into open paths.
  float release=smoothstep(0.,.18,chapter);
  float openPath=smoothstep(0.,.045,chapter)*(1.-smoothstep(2.72,3.,chapter));
  float tip=mix(.055,.025+.098*release,hero);
+ if(viewport.x<=700.)tip=mix(tip,.026,path);
+ float screenY=.5*viewport.y*(1.-clip.y/clip.w);
+ energy*=mix(1.,smoothstep(62.,125.,screenY),path+orb);
  energy*=mix(1.,smoothstep(0.,tip,min(u,1.-u)),openPath);
  gl_Position=clip;
  #ifdef EDGES
  energy*=.6*(weight(3.)+weight(4.));
  #elif defined(DUST)
  energy*=life*(junction?3.:.47+.96*size);
+ // The first set of six junctions follows the measured timeline markers.
+ if(junction){
+   energy*=mix(1.,position.x<.2?2.2:0.,path);
+   gl_PointSize*=1.+.53*path+.24*orb;
+ }
  edge=junction?1.:0.;
  #else
  // Extrude in projected pixels to retain hairline cores at every depth.

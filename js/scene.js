@@ -9,6 +9,10 @@ export function createScene(canvas, context, disc) {
     camera = new T.PerspectiveCamera(36, 1, 1, 12000);
   const uniforms = {
     heroFrame: { value: new T.Vector2() },
+    dock: { value: new T.Vector2() },
+    journey: { value: new T.Vector4() },
+    marks: { value: null },
+    core: { value: new T.Vector2() },
     chapter: { value: 0 },
     clock: { value: 0 },
     highlights: { value: new Float32Array(bundles) },
@@ -16,7 +20,7 @@ export function createScene(canvas, context, disc) {
     pixelRatio: { value: 1 },
     pointer: { value: new T.Vector2() },
     influence: { value: 0 },
-    detail: { value: rows },
+    detail: { value: 0 },
   };
   function layer(Type, geometry, defines) {
     const material = new T.ShaderMaterial({
@@ -48,6 +52,7 @@ export function createScene(canvas, context, disc) {
     distance,
     limit = 1.55,
     slow = 0;
+  let quality = rows;
   function density(detail) {
     // Fade a row before dropping it from both draws. No new geometry or
     // buffer uploads, even when frame pressure changes the quality tier.
@@ -62,7 +67,7 @@ export function createScene(canvas, context, disc) {
     if (!w || !h) return;
     const full = w <= 700 ? 6 : w < 1120 ? 10 : rows;
     targetRows = Math.max(5, Math.round(full * (1 - tier * 0.22)));
-    density(Math.min(full, uniforms.detail.value));
+    quality = Math.min(full, quality);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     distance = h / (2 * Math.tan(Math.PI / 10));
@@ -77,7 +82,7 @@ export function createScene(canvas, context, disc) {
     renderer.setDrawingBufferSize(w, h, ratio);
   }
   resize();
-  density(targetRows);
+  quality = targetRows;
   return {
     resize,
     draw(frame) {
@@ -102,15 +107,32 @@ export function createScene(canvas, context, disc) {
         slow = 0;
         resize();
       }
-      const detail = uniforms.detail.value;
+      const detail = quality;
       if (detail !== targetRows) {
         const step = Math.min(0.55, elapsed * 4);
-        density(
-          still
-            ? targetRows
-            : detail + Math.max(-step, Math.min(step, targetRows - detail)),
-        );
+        quality = still
+          ? targetRows
+          : detail + Math.max(-step, Math.min(step, targetRows - detail));
       }
+      // Land inside each content gutter before the section reaches the
+      // middle of the viewport. Fade surplus rows before reducing both draws.
+      const dock = uniforms.dock.value;
+      dock.set(
+        1 - T.MathUtils.smoothstep(Math.abs(chapter - 2), 0.04, 0.86),
+        1 - T.MathUtils.smoothstep(Math.abs(chapter - 4), 0.04, 0.86),
+      );
+      const cap = uniforms.viewport.value.x <= 700 ? 2 : 5;
+      const visibleRows = T.MathUtils.lerp(quality, cap, dock.x + dock.y);
+      if (visibleRows !== uniforms.detail.value) density(visibleRows);
+      const { layout, middle } = frame;
+      uniforms.journey.value.set(
+        layout.rail,
+        middle - layout.top,
+        layout.length,
+        layout.span,
+      );
+      uniforms.marks.value = layout.marks;
+      uniforms.core.value.set(middle - layout.core, layout.radius);
       uniforms.heroFrame.value.set(heroY, heroSize);
       uniforms.chapter.value = chapter;
       uniforms.clock.value = clock;
