@@ -1,0 +1,278 @@
+// Native scroll is authoritative. The playhead smooths only the field, never
+// scroll position, focus, or the nav. Section centers have a stable hold zone.
+const { gsap, ScrollTrigger } = window;
+gsap.registerPlugin(ScrollTrigger);
+const sections = [...document.querySelectorAll("main section")];
+const milestones = [...document.querySelectorAll(".timeline article")];
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const smooth = gsap.parseEase("sine.inOut");
+export const state = { chapter: 0, highlight: -1, paused: false };
+let heroCenter,
+  heroSize,
+  total,
+  bounds = [],
+  nodes = [],
+  current = -1,
+  step = -1;
+function measure() {
+  const middle = innerHeight * 0.5;
+  const art = document.querySelector("#art").getBoundingClientRect();
+  heroCenter = scrollY + art.top + art.height / 2;
+  heroSize = Math.min(art.width, art.height * 1.05);
+  total = document.documentElement.scrollHeight - innerHeight;
+  bounds = sections.map((el) => el.offsetTop - middle);
+  nodes = milestones.map((el) => el.offsetTop - middle);
+}
+function chapter(y) {
+  for (let i = 1; i < bounds.length; i++) {
+    const radius = Math.min(
+      innerHeight * 0.43,
+      (bounds[i] - bounds[i - 1]) * 0.48,
+      ((bounds[i + 1] ?? total + innerHeight) - bounds[i]) * 0.48,
+    );
+    if (y < bounds[i] - radius) return i - 1;
+    if (y < bounds[i] + radius)
+      return i - 1 + smooth((y - bounds[i] + radius) / (radius * 2));
+  }
+  return bounds.length - 1;
+}
+export function motion(onSection, signal) {
+  const header = document.querySelector("header"),
+    progress = document.querySelector("#progress");
+  function track() {
+    const y = window.scrollY;
+    const next =
+      y >= total - 2
+        ? sections.length - 1
+        : Math.max(
+            0,
+            bounds.findLastIndex((start) => start <= y),
+          );
+    if (next !== current) {
+      current = next;
+      onSection(current);
+    }
+    const active = Math.max(
+      0,
+      nodes.findLastIndex((start) => start < y),
+    );
+    if (step !== active) {
+      step = active;
+      milestones.forEach((el, i) => el.classList.toggle("active", i === step));
+    }
+    header.classList.toggle("compact", y > 48);
+    progress.style.transform = `scaleX(${y / total})`;
+  }
+  function refresh() {
+    measure();
+    track();
+  }
+  refresh();
+  window.addEventListener("scroll", track, { passive: true, signal });
+  ScrollTrigger.addEventListener("refresh", refresh);
+  const play = { y: 0 };
+  const tween = gsap.to(play, {
+    y: () => ScrollTrigger.maxScroll(window),
+    ease: "none",
+    scrollTrigger: {
+      start: 0,
+      end: "max",
+      invalidateOnRefresh: true,
+      scrub: 0.32,
+    },
+  });
+  const mm = gsap.matchMedia();
+  mm.add("(prefers-reduced-motion: no-preference)", () => {
+    const defaults = { duration: 0.65, ease: "power3.out" };
+    gsap
+      .timeline({ defaults })
+      .from(".copy > *", { opacity: 0.12, y: 16, stagger: 0.065 })
+      .from(".rail", { opacity: 0 }, 0.22);
+    for (const group of [
+      "#about > div",
+      ".timeline article",
+      ".row",
+      ".tools article",
+      "#contact .wrap > *",
+    ]) {
+      gsap.utils.toArray(group).forEach((item, i) => {
+        gsap
+          .timeline({
+            defaults,
+            scrollTrigger: {
+              trigger: item,
+              start: "top 94%",
+              toggleActions: "play none none reverse",
+            },
+          })
+          .from(item, {
+            y: 22,
+            opacity: 0.22,
+            delay: 0.045 * (i % 3),
+            clearProps: "transform,opacity",
+          });
+      });
+    }
+  });
+  const canvas = document.querySelector("#continuum"),
+    pause = document.querySelector("#pause"),
+    dialog = document.querySelector("dialog");
+  let previousY,
+    scene,
+    visible = true,
+    lost = false,
+    dirty = true,
+    time = 0,
+    x = 0,
+    y = 0,
+    tx = 0,
+    ty = 0,
+    last = 0,
+    previous = -1;
+  function render(now, delta) {
+    if (!scene || lost || !visible || document.hidden || dialog.open) return;
+    const stop = reduced.matches || state.paused;
+    const phase = stop ? current : chapter(play.y);
+    // On short phones the loop lives below the buttons, not at a fixed
+    // fraction of the viewport. Keep it aligned even before morphing begins.
+    const heroY =
+      innerWidth <= 700
+        ? Math.min(0.5, 0.5 - (heroCenter - scrollY) / innerHeight)
+        : 0;
+    if (
+      stop &&
+      !dirty &&
+      phase === previous &&
+      (phase >= 1 || heroY === previousY)
+    )
+      return;
+    if (!stop && !dirty && innerWidth < 900 && now - last < 0.03) return;
+    previousY = heroY;
+    const dt = Math.min(0.07, now - last);
+    last = now;
+    dirty = false;
+    previous = phase;
+    if (!stop) {
+      time += dt;
+      x += (tx - x) * (1 - Math.exp(-dt * 5));
+      y += (ty - y) * (1 - Math.exp(-dt * 5));
+    }
+    state.chapter = phase;
+    scene.draw(
+      phase,
+      time,
+      stop ? 0 : x,
+      stop ? 0 : y,
+      state.highlight,
+      delta,
+      heroY,
+      heroSize,
+    );
+  }
+  function reset() {
+    dirty = true;
+    pause.hidden = reduced.matches || !scene || lost;
+    pause.setAttribute(
+      "aria-label",
+      state.paused ? "Play motion" : "Pause motion",
+    );
+    pause.classList.toggle("paused", state.paused);
+    document.body.classList.toggle("still", state.paused);
+  }
+  pause.addEventListener(
+    "click",
+    () => {
+      state.paused = !state.paused;
+      reset();
+    },
+    { signal },
+  );
+  reduced.addEventListener("change", reset, { signal });
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.pointerType === "mouse" && innerWidth > 900) {
+        tx = e.clientX / innerWidth - 0.5;
+        ty = e.clientY / innerHeight - 0.5;
+      }
+    },
+    { signal },
+  );
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    dirty = true;
+  });
+  observer.observe(canvas);
+  const resize = new ResizeObserver(() => {
+    refresh();
+    scene?.resize();
+    dirty = true;
+  });
+  resize.observe(canvas);
+  resize.observe(document.querySelector("#art"));
+  const fallback = () => {
+    document.body.classList.add("no-gl");
+    document.body.classList.remove("webgl");
+    lost = true;
+    reset();
+  };
+  canvas.addEventListener(
+    "webglcontextlost",
+    (e) => {
+      e.preventDefault();
+      fallback();
+    },
+    { signal },
+  );
+  canvas.addEventListener(
+    "webglcontextrestored",
+    () => {
+      lost = false;
+      document.body.classList.remove("no-gl");
+      scene?.resize();
+      document.body.classList.toggle("webgl", !!scene);
+      reset();
+    },
+    { signal },
+  );
+  const gl = canvas.getContext("webgl2", {
+    alpha: true,
+    powerPreference: "low-power",
+  });
+  if (!gl) fallback();
+  else
+    import("./scene.js")
+      .then(({ createScene }) => {
+        if (signal.aborted) return;
+        scene = createScene(canvas, gl);
+        reset();
+        render(0, 0);
+        document.body.classList.add("webgl");
+        gsap.ticker.add(render);
+      })
+      .catch(fallback);
+  signal.addEventListener("abort", () => {
+    ScrollTrigger.removeEventListener("refresh", refresh);
+    mm.revert();
+    tween.scrollTrigger.kill();
+    tween.kill();
+    observer.disconnect();
+    resize.disconnect();
+    gsap.ticker.remove(render);
+    scene?.dispose();
+  });
+  document.querySelectorAll(".tools article").forEach((item, i) => {
+    const light = () => {
+        state.highlight = i;
+        dirty = true;
+      },
+      dim = () => {
+        state.highlight = -1;
+        dirty = true;
+      };
+    item.addEventListener("pointerenter", light, { signal });
+    item.addEventListener("focus", light, { signal });
+    item.addEventListener("pointerleave", dim, { signal });
+    item.addEventListener("blur", dim, { signal });
+  });
+}

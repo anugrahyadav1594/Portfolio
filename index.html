@@ -24,9 +24,12 @@
       crossorigin
     >
     <link rel="stylesheet" href="style.css">
+    <script defer src="js/vendor/gsap.min.js"></script>
+    <script defer src="js/vendor/ScrollTrigger.min.js"></script>
     <script type="module" src="script.js"></script>
   </head>
   <body>
+    <canvas id="continuum" aria-hidden="true"></canvas>
     <a class="skip" href="#main">Skip to content</a>
     <div id="progress"></div>
     <svg style="display: none" aria-hidden="true">
@@ -105,9 +108,9 @@
         >
           <svg viewBox="0 0 24 24"><path d="M3 8H21M3 16H21" /></svg>
         </button>
-        <div id="links">
+        <div id="links"><i aria-hidden="true"></i>
           <a href="#home">Home</a><a href="#about">About</a
-          ><a href="#journey">Journey</a><a href="#skills">Skills</a
+          ><a href="#journey">Journey</a><a href="#experience">Experience</a><a href="#skills">Skills</a
           ><a href="#projects">Projects</a><a href="#contact">Contact</a>
         </div>
         <a href="#contact" class="availability">Available for work</a>
@@ -115,13 +118,13 @@
     </header>
     <main id="main">
       <section id="home">
-        <canvas id="stars" aria-hidden="true"></canvas>
+
         <div class="wrap hero">
           <div class="copy">
             <div class="role label" aria-hidden="true">
-              <span id="role">Startup Founder</span>
+              <i></i><span id="role">Startup Founder</span>
             </div>
-            <h1>Anugrah<br>Yadav<em>.</em></h1>
+            <h1>Anugrah<br><span>Yadav</span><em>.</em></h1>
             <p class="statement">Building ideas into intelligent products.</p>
             <p class="intro">
               I’m an entrepreneur working at the intersection of product design,
@@ -137,15 +140,10 @@
               ></a>
             </div>
           </div>
-          <div id="art" aria-hidden="true">
-            <img src="assets/flux.jpg" fetchpriority="high" alt=""><i></i
-            ><i></i>
-          </div>
+          <div id="art" aria-hidden="true"></div>
           <div class="rail">
-            <a href="#about" class="scroll label"
-              ><svg aria-hidden="true"><use href="#i-arrow" /></svg>Scroll to
-              explore</a
-            >
+            <a href="#about" class="scroll label"><svg aria-hidden="true"><use href="#i-arrow" /></svg>Scroll to explore</a>
+            <button type="button" id="pause" aria-label="Pause motion" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12m6-12v12"/></svg></button>
             <div id="social">
               <a
                 aria-label="GitHub"
@@ -326,17 +324,16 @@
       <section id="projects">
         <div class="wrap">
           <span class="label">05 / Projects</span>
-          <h2>Action <em>Spiral.</em></h2>
-          <p>Select a project to explore it.</p>
+          <h2>Selected <em>work.</em></h2>
         </div>
-        <div id="stage"><canvas aria-hidden="true"></canvas></div>
-        <div class="controls">
-          <div id="pages" hidden>
-            <button type="button" aria-label="Previous projects">←</button
-            ><span aria-live="polite"></span
-            ><button type="button" aria-label="Next projects">→</button>
+        <div id="gallery" role="group" aria-label="Projects" aria-roledescription="carousel">
+          <div id="stage"></div>
+          <div class="controls">
+            <button type="button" id="prev" aria-label="Previous project">←</button>
+            <div id="dots"></div>
+            <button type="button" id="next" aria-label="Next project">→</button>
           </div>
-          <button type="button" id="pause" class="btn">Pause motion</button>
+          <span class="sr" aria-live="polite" id="announce"></span>
         </div>
       </section>
       <section id="contact">
@@ -372,6 +369,7 @@
       <div>
         <button type="button" aria-label="Close project">×</button>
         <article></article>
+        <div class="switch"><button type="button" aria-label="Previous project">← Previous</button><button type="button" aria-label="Next project">Next →</button></div>
       </div>
     </dialog>
   </body>

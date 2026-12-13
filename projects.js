@@ -1,4 +1,4 @@
-// Set published:false to keep a draft out of both the orbit and the dialog.
+// Set published:false to keep a draft out of both the gallery and the dialog.
 const base = "https://github.com/anugrahyadav1594/";
 export const projects = [
   {

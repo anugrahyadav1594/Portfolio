@@ -51,7 +51,8 @@ export function show(project, onClose) {
     });
   }
   panel.onclose = onClose;
-  panel.showModal();
+  if (!panel.open) panel.showModal();
+  else panel.querySelector("button").focus();
   panel.scrollTop = 0;
 }
 function close() {
